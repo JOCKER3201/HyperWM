@@ -1,0 +1,27 @@
+[package]
+name = "hyperwm-acceptance"
+description = "HyperWM acceptance harness: private instances, IPC, test clients, checks and the runner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "hyperwm-acceptance"
+path = "src/bin/hyperwm-acceptance.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-ctl = { path = "../ctl" }
+hyperwm-config = { path = "../config" }
+hyperwm-utils = { path = "../utils" }
+libc = "0.2"
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "process"] }
+serde_json = "1"
+
+[dev-dependencies]
+# The tests evaluate the base configuration and the files the Config writes
+# offline (the loader's recording host).
+hyperwm-lua = { path = "../lua" }

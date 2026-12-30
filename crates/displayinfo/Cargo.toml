@@ -1,0 +1,9 @@
+[package]
+name = "hyperwm-displayinfo"
+description = "Port of libdisplay-info 0.3.0 with the DisplayID v2 data blocks of 0.4.0 to Rust: EDID, DisplayID, CTA-861 and CVT parsing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]

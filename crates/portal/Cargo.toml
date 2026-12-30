@@ -1,0 +1,74 @@
+[package]
+name = "hyperwm-portal"
+description = "HyperWM's xdg-desktop-portal backend: ScreenCast, Screenshot, GlobalShortcuts and InputCapture over D-Bus, capture through HyperWM's protocols, frames into a PipeWire stream"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+# src/main.rs is the binary `xdg-desktop-portal-hyperwm` (docs/PICTURE.md:
+# the binary names); src/lib.rs holds the portal for the tests.
+autobins = false
+autotests = false
+
+[[bin]]
+name = "xdg-desktop-portal-hyperwm"
+path = "src/main.rs"
+
+[dependencies]
+# Pointers, Process, the pointer model.
+hyperwm-utils = { path = "../utils" }
+# The PipeWire video stream the frames go into (unit pipewire-stream).
+hyperwm-pipewire-stream = { path = "../pipewire-stream" }
+# The dmabufs the portal allocates: exportable images on the device of the
+# compositor's main dmabuf device.
+hyperwm-vulkan = { path = "../vulkan" }
+# The Wayland client (HyperTK, Apache-2.0; read-only path dependencies):
+# the runtime and the bindings it vendors; build.rs generates the rest.
+hypertk-wayland-client = { path = "../../../hypertk/crates/wayland-client" }
+hypertk-protocols = { path = "../../../hypertk/crates/protocols" }
+# PipeWire's core connection, which the stream runs on, and the event loop
+# it needs (HyperTK, Apache-2.0).
+hypertk-pipewire = { path = "../../../hypertk/crates/pipewire" }
+hypertk-core = { path = "../../../hypertk/crates/core" }
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+# Signal bodies (zbus's serialization trait; the same entry as crates/seat).
+serde = { version = "1", default-features = false }
+# DRM fourccs and modifiers.
+hyperwm-drm = { path = "../drm" }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "mm", "event", "time"] }
+# The portal's settings: the portal section of hyperde.lua, evaluated
+# leniently (hyperde-config's portal_api) and followed by the settings watcher
+# on the portal's hypertk-core loop (read-only path dependency on the HyperTK
+# repository; mlua with lua55 and vendored only, never send or async).
+hyperde-config = { path = "../hyperde-config", features = ["eval"] }
+hypertk-luaconf = { path = "../../../hypertk/crates/luaconf", default-features = false, features = ["eval", "watch", "core-loop"] }
+
+[build-dependencies]
+hyperwm-scanner = { path = "../scanner" }
+
+[dev-dependencies]
+# The fake compositor of the tests: HyperWM's server core and the server
+# bindings of the same protocol XML.
+hyperwm-wayland-server = { path = "../wayland-server" }
+hyperwm-protocols = { path = "../protocols" }
+
+# The picker data protocol.
+[[test]]
+name = "picker_data_test"
+path = "tests/picker_data_test.rs"
+
+# The portal over a private bus with a fake compositor, a fake picker, fake
+# tools and a fake PipeWire stream. The test binary is its own fake picker
+# and fake tools (argv[0] or an environment variable selects the role), so
+# it has its own `main`.
+[[test]]
+name = "portal"
+path = "tests/portal.rs"
+harness = false
+
+# The dmabuf allocator on hyperwm-vulkan, on lavapipe (selected from main
+# before any instance exists, as hyperwm-vulkan's tests do).
+[[test]]
+name = "vulkan_allocator"
+path = "tests/vulkan_allocator.rs"
+harness = false

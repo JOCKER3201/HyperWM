@@ -1,0 +1,27 @@
+[package]
+name = "hyperwm-x11"
+description = "HyperWM's X11 layer for Xwayland's window manager: the X connection on x11rb, the atom table, ICCCM and EWMH property helpers, cursors and an xcb-errors substitute"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# The X11 protocol in pure Rust (MIT OR Apache-2.0): RustConnection over the
+# window manager's socketpair, with the extensions the window manager uses
+# (Composite with XFixes, Render, X-Resource). Default features stay on, so
+# `allow-unsafe-code` is off (docs/PICTURE.md, unit xwayland).
+x11rb = { version = "0.14", features = ["composite", "render", "res"] }
+# The fake server's idle check (bytes waiting on its socket); the workspace's
+# rustix.
+rustix = { version = "1.1", default-features = false, features = ["std"], optional = true }
+
+[features]
+# An in-process X server on a socketpair for the window manager's tests
+# (src/fake_server.rs); it decodes requests with x11rb's request parser.
+# Test support only, never enabled by the product.
+fake-server = ["x11rb/request-parsing", "dep:rustix"]
+
+[dev-dependencies]
+# The crate's own tests run against its fake X server.
+hyperwm-x11 = { path = ".", features = ["fake-server"] }

@@ -1,0 +1,8 @@
+[alias]
+xtask = "run --package xtask --"
+
+# Debug builds keep only line tables (file and line numbers for backtraces). With full
+# debug info each test binary of hyperwm-compositor is about 0.5 GB, and a target
+# directory holds about two hundred of them.
+[profile.dev]
+debug = "line-tables-only"

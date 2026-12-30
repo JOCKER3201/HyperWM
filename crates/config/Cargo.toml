@@ -1,0 +1,20 @@
+[package]
+name = "hyperwm-config"
+description = "HyperWM configuration: the option table, the list layouts and their catalogue for the Lua settings files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hyperwm-utils = { path = "../utils" }
+hyperwm-graphics = { path = "../graphics" }
+# The catalogue and list specification types of the Lua settings files
+# (read-only path dependency on the HyperTK repository; no Lua evaluation here).
+hypertk-luaconf = { path = "../../../hypertk/crates/luaconf", default-features = false }
+
+[dev-dependencies]
+# The packaged defaults' tests evaluate data/defaults/hyperwm.lua with a small
+# recording stub of the `hyperwm` table (Lua 5.5.1, vendored, as crates/lua).
+mlua = { version = "0.12.3", features = ["lua55", "vendored"] }
+hypertk-luaconf = { path = "../../../hypertk/crates/luaconf", default-features = false, features = ["eval"] }

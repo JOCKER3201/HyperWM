@@ -1,0 +1,10 @@
+[workspace]
+resolver = "3"
+members = ["crates/utils", "crates/wayland-server", "crates/scanner", "crates/drm", "crates/protocols", "crates/xkb", "crates/seat", "crates/displayinfo", "crates/icc", "crates/eis", "crates/drm-mock", "crates/vulkan", "crates/backend", "crates/graphics", "crates/xcursor", "crates/lineedit", "crates/config", "crates/embed", "crates/hyperde-dbus", "crates/hyperde-config", "crates/compositor", "crates/overview", "crates/test-client", "crates/x11", "crates/ctl", "crates/start", "crates/hyperde", "crates/hyperde-zram", "crates/pipewire-stream", "crates/portal", "crates/lua", "crates/acceptance", "crates/acceptance-client-suites-a", "crates/acceptance-client-suites-b", "crates/acceptance-client-suites-c", "crates/acceptance-clients", "crates/acceptance-launch", "crates/acceptance-probe", "crates/acceptance-session", "crates/acceptance-suites-focus", "crates/acceptance-suites-input", "crates/acceptance-suites-ipc", "crates/acceptance-suites-layouts", "crates/acceptance-suites-scrolling-a", "crates/acceptance-suites-scrolling-b", "crates/acceptance-suites-smoke", "crates/acceptance-suites-tiling", "crates/acceptance-suites-window", "crates/acceptance-suites-workspaces", "crates/acceptance-suites-xwayland", "crates/acceptance-test-shell", "crates/acceptance-wl", "xtask"]
+exclude = ["design"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "BSD-3-Clause"
+rust-version = "1.99"

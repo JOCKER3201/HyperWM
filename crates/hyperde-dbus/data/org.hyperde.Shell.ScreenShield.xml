@@ -1,0 +1,33 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.hyperde.Shell.ScreenShield: served by the shell at
+  /org/hyperde/Shell/ScreenShield under the bus name org.hyperde.Shell. HyperDE
+  relays org.freedesktop.ScreenSaver's Lock, GetActive, SetActive,
+  GetActiveTime, GetSessionIdleTime, SimulateUserActivity and ActiveChanged to
+  it. SetActive returns whether the request was honoured; GetActiveTime counts
+  seconds (0 when inactive); GetSessionIdleTime counts seconds since the last
+  user activity; SimulateUserActivity counts as user activity.
+-->
+<node>
+  <interface name="org.hyperde.Shell.ScreenShield">
+    <method name="Lock"/>
+    <method name="GetActive">
+      <arg name="active" type="b" direction="out"/>
+    </method>
+    <method name="SetActive">
+      <arg name="active" type="b" direction="in"/>
+      <arg name="honoured" type="b" direction="out"/>
+    </method>
+    <method name="GetActiveTime">
+      <arg name="seconds" type="u" direction="out"/>
+    </method>
+    <method name="GetSessionIdleTime">
+      <arg name="seconds" type="u" direction="out"/>
+    </method>
+    <method name="SimulateUserActivity"/>
+    <signal name="ActiveChanged">
+      <arg name="active" type="b"/>
+    </signal>
+  </interface>
+</node>

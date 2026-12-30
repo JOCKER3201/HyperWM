@@ -1,0 +1,174 @@
+.\" SPDX-License-Identifier: BSD-3-Clause
+.\" Copyright notices: see NOTICE and LICENSES/.
+.TH XDG-DESKTOP-PORTAL-HYPERWM 1 "2026-12-28" "HyperWM 0.0.1" "User Commands"
+.SH NAME
+xdg-desktop-portal-hyperwm \- xdg-desktop-portal backend for HyperWM
+.SH SYNOPSIS
+.B xdg-desktop-portal-hyperwm
+.RB [ \-v ]
+.RB [ \-q ]
+.br
+.B xdg-desktop-portal-hyperwm
+.RB ( \-h " | " \-V )
+.SH DESCRIPTION
+.B xdg-desktop-portal-hyperwm
+is the backend of
+.BR xdg\-desktop\-portal (1)
+for
+.BR hyperwm (1).
+It serves the bus name
+.B org.freedesktop.impl.portal.desktop.hyperwm
+on the session bus and implements these interfaces:
+.TP
+.B org.freedesktop.impl.portal.ScreenCast
+Screen sharing: the frames of outputs, windows and workspaces are captured with
+the capture protocols of the compositor and sent to PipeWire streams.
+The user chooses what to share with a picker program (by default
+.BR hyperwm\-share\-picker ).
+.TP
+.B org.freedesktop.impl.portal.Screenshot
+Screenshots.
+.TP
+.B org.freedesktop.impl.portal.GlobalShortcuts
+Global shortcuts of applications.
+.TP
+.B org.freedesktop.impl.portal.InputCapture
+Input capture.
+.PP
+The backend is registered with
+.B xdg-desktop-portal
+through the portal file
+.IR /usr/share/xdg\-desktop\-portal/portals/hyperwm.portal ,
+which lists these interfaces and names the desktops that use it
+.RB ( "UseIn=HyperDE;HyperWM;" ),
+and is started through D-Bus activation
+.RI ( /usr/share/dbus\-1/services/org.freedesktop.impl.portal.desktop.hyperwm.service ).
+Which backend answers which interface is chosen by the portal configuration
+files
+.I hyperwm\-portals.conf
+and
+.I hyperde\-portals.conf
+in
+.IR /usr/share/xdg\-desktop\-portal ,
+selected through the value of
+.BR XDG_CURRENT_DESKTOP .
+.PP
+The program quits on SIGTERM and SIGINT.
+If it has not exited five seconds after it began to terminate, it aborts.
+.SH OPTIONS
+.TP
+.BR \-v ", " \-\-verbose
+Enable trace logging.
+.TP
+.BR \-q ", " \-\-quiet
+Disable logging.
+.TP
+.BR \-h ", " \-\-help
+Print the help text and exit.
+.TP
+.BR \-V ", " \-\-version
+Print the version of the portal and exit.
+.PP
+Any other argument prints the help text and ends the program with a failure
+status.
+.SH CONFIGURATION
+The portal reads the
+.B portal
+section of HyperDE's settings file
+.IR hyperde.lua :
+.IR $XDG_CONFIG_HOME/HyperDE/hyperde.lua ,
+or
+.I $HOME/.config/HyperDE/hyperde.lua
+when
+.B XDG_CONFIG_HOME
+is unset, together with its modules in
+.I hyperde.lua.d/
+and the packaged defaults
+.RB ( HYPERDE_CONFIG_DIR
+and
+.B HYPERDE_DEFAULTS_DIR
+replace the directories).
+A missing file means the defaults.
+The portal follows the files while it runs: a saved change applies at once,
+and a file that fails keeps its last good values.
+It reads only its own section; other keys of the file are left to HyperDE.
+A wrong value is logged with its file and line, and the default stays.
+The keys are listed below as they are written in the file, for example
+.BR "hyperde.config{ portal = { screencopy = { max_fps = 60 } } }" .
+A commented sample with every default is installed as
+.IR /usr/share/hyperwm/portal/config.sample .
+The portal reads no other settings file; an
+.I $XDG_CONFIG_HOME/hyperwm/portal.conf
+is not read.
+.TP
+.B portal.toplevel_dynamic_bind
+false (default): watch the toplevels from the start; true: only while a
+screencast session exists.
+.TP
+.B portal.screencopy.max_fps
+The highest frame rate of a stream; 0 or less means no limit.
+The default is 120.
+.TP
+.B portal.screencopy.allow_token_by_default
+Pre-sets the picker's "remember this choice" checkbox (default false).
+.TP
+.B portal.screencopy.custom_picker_binary
+Another picker program instead of
+.BR hyperwm\-share\-picker ;
+it is started with
+.B QT_QPA_PLATFORM=wayland
+(default: empty).
+.TP
+.B portal.screencopy.force_shm
+true: never offer dmabufs (default false).
+.TP
+.B portal.screencopy.cursor_mode
+The cursor of new sessions: 1 hidden, 2 embedded; 0 and other values leave the
+portal's own choice, hidden (default 0).
+.SH ENVIRONMENT
+.TP
+.B WAYLAND_DISPLAY
+The compositor to connect to.
+.TP
+.B HYPERWM_INSTANCE_SIGNATURE
+The instance of the compositor, which is handed on to the picker.
+.TP
+.B XCURSOR_SIZE
+The cursor size handed on to the picker (24 when unset).
+.PP
+The picker is started with the variables
+.BR HYPERWM_WINDOW_SHARING_LIST ,
+.BR HYPERWM_OUTPUT_SHARING_LIST ,
+.BR HYPERWM_WORKSPACE_SHARING_LIST ,
+.B HYPERWM_WORKSPACE_SHARING_LIST_V2
+and
+.BR HYPERWM_WORKSPACE_SHARING_LIST_V3 ,
+which describe what can be shared, and prints the user's choice on its standard
+output on a line that contains
+.BR [SELECTION] .
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/HyperDE/hyperde.lua
+HyperDE's settings file, whose
+.B portal
+section the portal reads (with
+.I hyperde.lua.d/
+and the packaged defaults).
+.TP
+.I /usr/share/hyperwm/portal/config.sample
+A sample configuration with the defaults.
+.TP
+.I /usr/share/xdg\-desktop\-portal/portals/hyperwm.portal
+The portal file.
+.SH EXIT STATUS
+.TP
+.B 0
+The portal ended normally, or help or the version was printed.
+.TP
+.B non-zero
+The portal could not start or ended with an error, or an unknown argument was
+given.
+.SH SEE ALSO
+.BR hyperwm (1),
+.BR hyperde (1),
+.BR xdg\-desktop\-portal (1)

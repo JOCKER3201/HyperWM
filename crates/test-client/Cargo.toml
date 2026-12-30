@@ -1,0 +1,15 @@
+[package]
+name = "hyperwm-test-client"
+description = "Test support: the generated client bindings of every vendored protocol and a minimal client runtime, for in-process protocol tests over socketpairs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+hyperwm-utils = { path = "../utils" }
+hyperwm-wayland-server = { path = "../wayland-server" }
+# Its build script hands over the generated client code (links metadata).
+hyperwm-protocols = { path = "../protocols" }
+rustix = { version = "1.1", default-features = false, features = ["std", "net", "fs"] }

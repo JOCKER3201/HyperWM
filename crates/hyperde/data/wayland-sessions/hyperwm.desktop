@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=HyperWM
+Comment=HyperWM on its own, without the shell, started and looked after by HyperDE
+Exec=hyperde --standalone
+Type=Application
+DesktopNames=HyperWM

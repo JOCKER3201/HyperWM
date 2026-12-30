@@ -1,0 +1,35 @@
+[package]
+name = "hyperwm-acceptance-probe"
+description = "The acceptance harness's in-process probe: the IPC request `probe <command>` and test input devices inside a test-only compositor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+doctest = false
+
+[[bin]]
+name = "hyperwm-acceptance-compositor"
+path = "src/bin/hyperwm-acceptance-compositor.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-acceptance-group-probe"
+path = "src/bin/hyperwm-acceptance-group-probe.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-launch = { path = "../acceptance-launch" }
+hyperwm-backend = { path = "../backend" }
+hyperwm-compositor = { path = "../compositor" }
+hyperwm-config = { path = "../config" }
+hyperwm-drm = { path = "../drm" }
+hyperwm-protocols = { path = "../protocols" }
+hyperwm-utils = { path = "../utils" }
+hyperwm-xkb = { path = "../xkb" }
+libc = "0.2"

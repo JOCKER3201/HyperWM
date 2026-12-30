@@ -1,0 +1,27 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.hyperde.Shell.EndSessionDialog: served by the shell at
+  /org/hyperde/Shell/EndSessionDialog under the bus name org.hyperde.Shell,
+  called by HyperDE. Open(action, seconds_to_stay_open, inhibitors) shows the
+  dialog: action 0 logout, 1 shutdown, 2 reboot, 3 suspend; a countdown of
+  seconds_to_stay_open (0: none); the inhibitor objects to list. The shell
+  answers with ConfirmedLogout, ConfirmedShutdown, ConfirmedReboot,
+  ConfirmedSuspend or Canceled, and emits Closed when the dialog goes away.
+-->
+<node>
+  <interface name="org.hyperde.Shell.EndSessionDialog">
+    <method name="Open">
+      <arg name="action" type="u" direction="in"/>
+      <arg name="seconds_to_stay_open" type="u" direction="in"/>
+      <arg name="inhibitors" type="ao" direction="in"/>
+    </method>
+    <method name="Close"/>
+    <signal name="ConfirmedLogout"/>
+    <signal name="ConfirmedShutdown"/>
+    <signal name="ConfirmedReboot"/>
+    <signal name="ConfirmedSuspend"/>
+    <signal name="Canceled"/>
+    <signal name="Closed"/>
+  </interface>
+</node>

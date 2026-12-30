@@ -1,0 +1,36 @@
+[package]
+name = "hyperwm-acceptance-session"
+description = "Session suites of the HyperWM acceptance harness: the HyperDE session (and its standalone mode) on HyperWM, headless, with an embedded test shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+doctest = false
+
+# The group binary: HyperDE's session started as a login manager starts it,
+# in the runner's private environment.
+[[bin]]
+name = "hyperwm-acceptance-group-session"
+path = "src/main.rs"
+test = false
+doc = false
+
+# The embedded shell the session starts as `hyper-shell`: HyperWM's
+# compositor with the harness's test shell, started exactly as the real shell
+# starts it (`hyperwm_compositor::main::main(args, Some(factory))`).
+[[bin]]
+name = "hyperwm-acceptance-session-shell"
+path = "src/bin/session-shell.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-test-shell = { path = "../acceptance-test-shell" }
+hyperwm-compositor = { path = "../compositor" }
+hyperwm-embed = { path = "../embed" }
+serde_json = "1"

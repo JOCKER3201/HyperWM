@@ -1,0 +1,19 @@
+[package]
+name = "hyperwm-overview"
+description = "HyperWM's window overview and the window side of gesture navigation: hyper-shell's recents ported as plain logic (desk model, layout, springs, transitions, state machine, input, navigation, chrome and the overview scene)"
+version.workspace = true
+edition.workspace = true
+# Ports hyper-shell's own code (Apache-2.0), which follows AOSP Launcher3
+# (Apache-2.0); docs/OVERVIEW.md section 9, LICENSES/Apache-2.0.txt and NOTICE.
+license = "Apache-2.0"
+rust-version.workspace = true
+
+[dependencies]
+# Springs (androidx SpringForce as hyper-shell's motion steps them) and the
+# QML easing curves of the overview's animations; read-only path dependency
+# on the HyperTK repository.
+hypertk-anim = { path = "../../../hypertk/crates/anim" }
+# The bottom edge's navigation gesture (NavigationState, NavigationTracker,
+# NavigationOutcome) without the "toolkit" feature; read-only path
+# dependency on the HyperTK repository.
+hypertk-gestures = { path = "../../../hypertk/crates/gestures" }

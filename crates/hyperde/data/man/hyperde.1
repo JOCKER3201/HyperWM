@@ -1,0 +1,429 @@
+.\" SPDX-License-Identifier: BSD-3-Clause
+.\" Copyright notices: see NOTICE and LICENSES/.
+.TH HYPERDE 1 "2026-12-29" "HyperWM 0.0.1" "User Commands"
+.SH NAME
+hyperde \- the HyperDE session manager
+.SH SYNOPSIS
+.B hyperde
+.RB [ \-h ]
+.RB [ \-\-version ]
+.RB [ \-\-config
+.IR CONFIG ]
+.RB [ \-\-standalone " | " \-\-mode
+.IR mode ]
+.RI [ command " ...]"
+.SH DESCRIPTION
+Without a command,
+.B hyperde
+runs a desktop session: it starts the compositor behind the watchdog
+.BR start\-hyperwm (1),
+finds the instance of the compositor, asks it for the environment it gives its
+programs, starts the services of the session in order, and ends everything in
+reverse order when the session ends.
+It also starts a session message bus when the login session has none, hands the
+session's environment to D-Bus activation, starts the portals and the
+accessibility bus, runs the XDG autostart entries, looks after the background
+apps and the memory compression (see
+.BR hyperde\-zram (8)),
+and carries out logout, shutdown, reboot and suspend through the shell's
+dialog and the login manager.
+A crash of the compositor restarts it and leaves the services running.
+.PP
+The session has two modes:
+.TP
+.B hyperde
+(the default) The full desktop: the compositor is started with the shell
+embedded in its process
+.RB ( "start\-hyperwm \-\-path hyper\-shell" ).
+.TP
+.B standalone
+HyperWM on its own, without the shell
+.RB ( "start\-hyperwm \-\-path hyperwm" ).
+In this mode autostart, the portals and the accessibility bus are off unless the
+configuration turns them on.
+.PP
+The session entries
+.I hyperde.desktop
+and
+.I hyperwm.desktop
+in
+.I /usr/share/wayland\-sessions
+start the two modes.
+.PP
+The session ends when the compositor exits (its status becomes the session's,
+with a signal's number added to 128), when a signal (SIGTERM, SIGINT or SIGHUP)
+arrives, or when an end-of-session action has been carried out (status 0).
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Print the help text and exit.
+.TP
+.B \-\-version
+Print the version and the versions of the components, and exit.
+.TP
+.BI \-\-config " CONFIG"
+The settings file in place of
+.I hyperde.lua
+in the settings directory; its modules are in
+.IR CONFIG.d .
+The packaged defaults still apply.
+.TP
+.B \-\-standalone
+Run HyperWM on its own.
+.TP
+.BI \-\-mode " mode"
+The mode of the session:
+.B hyperde
+(the default) or
+.BR standalone .
+.SH COMMANDS
+.TP
+.BR ctl " [\fIservice\fP [\fBstart\fP|\fBstop\fP|\fBrestart\fP|\fBtoggle\fP|\fBstatus\fP]] [\fB\-\-socket\fP \fIsocket\fP]"
+Control a service of the running session, or list them all.
+The default action is
+.BR status .
+It prints one line per service:
+.IB name ": " state
+and the process id when it runs.
+.TP
+.BR report\-env " [\fB\-\-socket\fP \fIsocket\fP]"
+Hand the session the environment of the compositor.
+HyperWM runs it when the session asks, with
+.B HYPERDE_SOCKET
+and
+.B HYPERWM_INSTANCE_SIGNATURE
+set.
+.TP
+.B dev
+Print what the developer options
+.RB ( dev )
+of the settings files give a session, as JSON, then the mistakes in the files
+and which settings have moved.
+.TP
+.BR logout " [\fB\-\-no\-confirm\fP|\fB\-\-force\fP]"
+End the session through the shell's dialog; without confirmation, or forced.
+.TP
+.BR shutdown ", " reboot
+Power off or reboot through the shell's dialog.
+.TP
+.B suspend
+Suspend; through the dialog only when something inhibits it.
+.PP
+The power commands talk to the session over
+.BR org.hyperde.SessionManager ,
+on the session bus.
+.SH CONFIGURATION
+The settings are Lua, in the settings directory
+.IR $XDG_CONFIG_HOME/HyperDE
+(without
+.BR XDG_CONFIG_HOME ,
+.IR $HOME/.config/HyperDE ;
+.B HYPERDE_CONFIG_DIR
+moves it): the file
+.I hyperde.lua
+and the modules
+.I hyperde.lua.d/*.lua
+(see
+.BR FILES ).
+The priority, highest first: the main file; the modules, where an earlier
+name wins
+.RI ( 00\-x.lua " beats " 99\-z.lua );
+the packaged defaults (for
+.I hyperwm.lua
+in a
+.B hyperde
+session HyperDE's own, in place of HyperWM's standalone defaults); the
+built-in values.
+Missing files mean the defaults.
+The full reference is
+.IR docs/CONFIG.md .
+.PP
+.nf
+.RS
+hyperde.config{
+  stop_timeout = 10, autostart = true,
+  dev = { enabled = false },
+  background = { never_stop = { "org.example.Player" }, freeze = true },
+}
+hyperde.service{ name = "x", command = { "x", "\-\-flag" }, optional = true }
+.RE
+.fi
+.PP
+A wrong value or an unknown key is logged with its file and line and skipped;
+the value below it applies and the session starts.
+A file that fails (a syntax error, an error it raises) is skipped at the start;
+when it fails after a change, it keeps its last good values.
+.PP
+.B hyperde
+follows its files while the session runs.
+The keys
+.BR dev ,
+.BR apps ,
+.BR background ,
+.B portal
+and the restart policy of the services apply when they change (the developer
+options when the service or the shell starts again); the other keys, and added
+or removed services, are logged as applying at the next login.
+.PP
+Settings that moved to HyperWM's settings
+.RB ( shell ,
+.BR auto_rotate ,
+.BR rotate_output ,
+.BR sensor ,
+.BR tablet_mode )
+are still accepted, named in the log and ignored.
+.PP
+There is no migration of older settings: settings in dconf,
+.I $XDG_CONFIG_HOME/hyperde/config.toml
+and
+.I $XDG_CONFIG_HOME/hyperwm/portal.conf
+are not read.
+The session starts from the packaged defaults and the Lua files.
+.PP
+The keys of
+.BR hyperde.config{} :
+.TP
+.B compositor
+The command that starts the compositor in the
+.B hyperde
+mode, as a list of strings (one string is a program without arguments).
+The default is
+.BR "{ \*(Lqstart\-hyperwm\*(Rq, \*(Lq\-\-path\*(Rq, \*(Lqhyper\-shell\*(Rq }" .
+.TP
+.B standalone_compositor
+The same for the standalone mode; the default ends in
+.BR hyperwm .
+.TP
+.B session_bus
+The command that starts a session bus when the login session has none
+(default
+.BR "dbus\-daemon \-\-session" ;
+HyperDE adds the options it needs).
+.TP
+.B activation_env_command
+The command that hands the session's variables to the service manager that
+starts the session bus's activated services, with one
+.I NAME=VALUE
+argument per variable appended (default
+.BR "dinitctl setenv" ;
+an empty table turns it off). Where the bus activates services through a user
+service manager, as dinit does under turnstile, they start with that manager's
+environment: without it the desktop portal runs without
+.B XDG_CURRENT_DESKTOP
+and offers no settings.
+.TP
+.B stop_timeout
+Seconds a service gets to end after SIGTERM (default 5).
+.TP
+.B env_timeout
+Seconds the services wait for the compositor's environment report (default 10).
+.TP
+.B end_grace
+Seconds the applications get at the end of the session, once for their close
+requests and once after SIGTERM (default 5).
+.TP
+.B dialog_timeout
+The countdown of the shell's end-of-session dialog in seconds; 0 for none
+(default 60).
+.TP
+.BR autostart ", " portals ", " accessibility
+true or false: whether the XDG autostart entries run, whether the portals start
+and whether the accessibility bus starts.
+Unset, the mode decides: on in the
+.B hyperde
+mode, off in the standalone mode.
+.TP
+.B dev
+Developer options, none of which applies unless
+.B enabled
+is true:
+.BR phone ,
+.BR phone_diagonal ,
+.BR phone_output ,
+.BR shell_dev ,
+.BR shell_debug ,
+.BR touch_first
+and
+.BR verbose .
+.TP
+.B apps
+Settings of the background apps by their names, for example
+.BR "[\*(Lqstop\-grace\-ms\*(Rq] = 5000" .
+.TP
+.B background
+The background apps' switches:
+.B never_stop
+(app ids that are never stopped, frozen or napped),
+.B freeze
+("Freeze background apps", default false) and
+.B freeze_delay
+(seconds, 1 to 3600, default 10).
+.TP
+.B portal
+The settings of
+.BR xdg\-desktop\-portal\-hyperwm (1):
+.BR toplevel_dynamic_bind ,
+and in
+.BR screencopy :
+.BR max_fps ,
+.BR allow_token_by_default ,
+.BR custom_picker_binary ,
+.B force_shm
+and
+.BR cursor_mode .
+.PP
+.B hyperde.service{}
+adds a supervised service; the services start in the order of the files once
+the compositor answers.
+An entry of a higher-ranked file replaces the entry with the same name;
+.B hyperde.remove(\*(Lqservices\*(Rq, { name = \*(Lqx\*(Rq })
+drops one, and the same name twice in one file is an error.
+Fields:
+.B name
+(a plain name), the
+.B command
+list,
+.B optional
+(the service is left out when its program is not installed),
+.B restart_delay
+(seconds, default 2),
+.B max_restarts
+(default 5) and
+.B restart_window
+(seconds, default 60): a service that crashed
+.B max_restarts
+times within
+.B restart_window
+is not started again.
+The default list of services is empty.
+.SH ENVIRONMENT
+.TP
+.B XDG_RUNTIME_DIR
+Required: the login session's runtime directory.
+.TP
+.BR HYPERDE_CONFIG_DIR ", " HYPERDE_STATE_DIR ", " HYPERDE_DEFAULTS_DIR
+Move the settings directory, the state directory and the packaged defaults
+(tests and rigs; they must be absolute).
+.TP
+.B HYPERDE_SAFE_MODE
+1: safe mode, in which only the packaged defaults are read.
+.TP
+.B HYPERDE_ROOT
+The directory that holds the components, one subdirectory per component
+(for example
+.IR hyperde ,
+.I hyperwm
+and
+.IR hyper\-shell ).
+The
+.I bin
+and
+.I share
+directories of each component go to the front of
+.B PATH
+and
+.BR XDG_DATA_DIRS ;
+the components named in this order come first.
+The default is
+.IR /usr/lib/hyperde .
+.PP
+The compositor and the services get, besides the login session's environment:
+.TP
+.B HYPERDE_SOCKET
+The control socket of the session.
+.TP
+.B HYPERDE_MODE
+.B hyperde
+or
+.BR standalone .
+.TP
+.B HYPERDE_SHELL
+.B hyper\-shell
+in the
+.B hyperde
+mode only.
+.TP
+.BR HYPERDE_CONFIG_DIR ", " HYPERDE_STATE_DIR ", " HYPERDE_DEFAULTS_DIR ", " HYPERDE_SAFE_MODE
+As the login session set them: the settings directory, the state directory
+the packaged defaults and safe mode, which every
+program of the desktop reads.
+.TP
+.BR XDG_CURRENT_DESKTOP ", " XDG_SESSION_DESKTOP
+.B HyperDE
+or
+.BR HyperWM ,
+when not set already.
+.TP
+.B XDG_SESSION_TYPE
+.BR wayland .
+.TP
+.B DBUS_SESSION_BUS_ADDRESS
+The bus HyperDE started, when it started one.
+.PP
+.B ctl
+and
+.B report\-env
+read
+.B HYPERDE_SOCKET
+when
+.B \-\-socket
+is not given.
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/HyperDE/hyperde.lua
+The settings file.
+.TP
+.I $XDG_CONFIG_HOME/HyperDE/hyperde.lua.d/*.lua
+The settings modules.
+.TP
+.I /usr/share/HyperDE/defaults/hyperde.lua
+.TQ
+.I /usr/share/HyperDE/defaults/hyperde/hyperwm.lua
+The packaged defaults, and HyperDE's defaults for
+.I hyperwm.lua
+(window management and shell binds, ten workspaces per monitor, vertical
+workspace switching), read in a
+.B hyperde
+session only, where they replace HyperWM's standalone defaults.
+.TP
+.I $XDG_RUNTIME_DIR/hyperde/<pid>.sock
+The control socket of the session with that process id.
+.TP
+.I $XDG_STATE_HOME/hyperde/
+The logs of the session
+.RI ( hyperde.log ,
+.IR hyperwm.log ,
+.I autostart.log
+and one for each service); the previous session's logs are kept as
+.IR <name>.log.1 .
+.I $HOME/.local/state
+is used when
+.B XDG_STATE_HOME
+is unset.
+.TP
+.I /usr/share/wayland\-sessions/hyperde.desktop
+.TQ
+.I /usr/share/wayland\-sessions/hyperwm.desktop
+The session entries.
+.SH EXIT STATUS
+The session returns the status described above.
+.TP
+.B 0
+Success.
+.TP
+.B 1
+A command failed: the session could not be reached, or the request was refused.
+.TP
+.B 2
+A usage error, settings directories that cannot be resolved (a
+.B HYPERDE_*_DIR
+that is not absolute, no
+.BR HOME ),
+or a missing socket or
+.BR XDG_RUNTIME_DIR .
+.SH SEE ALSO
+.BR hyperwm (1),
+.BR hyperctl (1),
+.BR start\-hyperwm (1),
+.BR hyperde\-zram (8),
+.BR xdg\-desktop\-portal\-hyperwm (1)

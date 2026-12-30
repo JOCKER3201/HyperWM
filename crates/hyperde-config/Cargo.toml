@@ -1,0 +1,19 @@
+[package]
+name = "hyperde-config"
+description = "The catalogue of HyperDE's Lua settings file (hyperde.lua): keys, defaults, the services list, the background and portal sections, and their validation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+# The evaluators: data_api(), portal_api() and the snapshot helpers. Without
+# it the crate holds only the pure catalogue, so that a reader of one section
+# links no Lua.
+eval = ["hypertk-luaconf/eval"]
+
+[dependencies]
+# Read-only path dependency on the HyperTK repository; no default features
+# (no Lua, no watcher).
+hypertk-luaconf = { path = "../../../hypertk/crates/luaconf", default-features = false }

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="kde_server_decoration">
+  <copyright>
+    Copyright (c) 2026, JOCKER3201
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+
+    1. Redistributions of source code must retain the above copyright notice, this
+       list of conditions and the following disclaimer.
+
+    2. Redistributions in binary form must reproduce the above copyright notice,
+       this list of conditions and the following disclaimer in the documentation
+       and/or other materials provided with the distribution.
+
+    3. Neither the name of the copyright holder nor the names of its
+       contributors may be used to endorse or promote products derived from
+       this software without specific prior written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+    FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+    DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+    SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+    OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  </copyright>
+
+  <description summary="who draws window decorations">
+    HyperWM's own description of the server decoration protocol that KWin
+    introduced. GTK 3, GTK 4 and other clients use it to learn whether the
+    compositor or the client draws the decorations of a window (title bar,
+    buttons, frame and shadow).
+
+    Only what clients depend on is shared with the protocol's original
+    description: the interface, message, argument and enum names, their
+    order, types, versions and values. Every description in this file is
+    written for HyperWM.
+  </description>
+
+  <interface name="org_kde_kwin_server_decoration_manager" version="1">
+    <description summary="creates the decoration objects of surfaces">
+      The global announces the decoration mode the compositor prefers and
+      creates one decoration object per surface.
+    </description>
+
+    <request name="create">
+      <description summary="create the decoration object of a surface">
+        Creates the decoration object of the given surface. The compositor
+        answers with the object's mode event.
+      </description>
+      <arg name="id" type="new_id" interface="org_kde_kwin_server_decoration"/>
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+
+    <enum name="mode">
+      <description summary="who draws the decorations"/>
+      <entry name="None" value="0" summary="nobody draws decorations"/>
+      <entry name="Client" value="1" summary="the client draws its decorations"/>
+      <entry name="Server" value="2" summary="the compositor draws the decorations"/>
+    </enum>
+
+    <event name="default_mode">
+      <description summary="the mode the compositor prefers">
+        Sent when the global is bound: the mode for surfaces whose client
+        asks for none. A client that receives Server can leave its windows
+        undecorated.
+      </description>
+      <arg name="mode" type="uint" summary="a value of the mode enum"/>
+    </event>
+  </interface>
+
+  <interface name="org_kde_kwin_server_decoration" version="1">
+    <description summary="decoration mode of one surface">
+      Carries the client's wish and the compositor's decision about who
+      draws the decorations of one surface.
+    </description>
+
+    <request name="release" type="destructor">
+      <description summary="destroy the decoration object">
+        Destroys the decoration object.
+      </description>
+    </request>
+
+    <enum name="mode">
+      <description summary="who draws the decorations"/>
+      <entry name="None" value="0" summary="nobody draws decorations"/>
+      <entry name="Client" value="1" summary="the client draws its decorations"/>
+      <entry name="Server" value="2" summary="the compositor draws the decorations"/>
+    </enum>
+
+    <request name="request_mode">
+      <description summary="ask for a mode">
+        Asks for a decoration mode. The compositor decides and answers with
+        a mode event, which may name another mode.
+      </description>
+      <arg name="mode" type="uint" summary="a value of the mode enum"/>
+    </request>
+
+    <event name="mode">
+      <description summary="the mode in effect">
+        The decoration mode that applies to the surface. The compositor
+        sends it after the object is created and whenever it answers a
+        request; the client draws decorations accordingly.
+      </description>
+      <arg name="mode" type="uint" summary="a value of the mode enum"/>
+    </event>
+  </interface>
+</protocol>

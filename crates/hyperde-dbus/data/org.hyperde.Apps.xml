@@ -1,0 +1,52 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.hyperde.Apps: served by HyperDE (the session manager) at /org/hyperde/Apps
+  under the bus name org.hyperde.SessionManager. Part of hyperde-dbus
+  (crates/hyperde-dbus); a test keeps this file equal to what the zbus
+  definitions serve.
+
+  Launch(desktop_id, activation_token, options) starts the app of a desktop
+  entry in a leaf cgroup of its own, or brings its background windows back
+  (pid 0). Options: action (s), uris (as), new_window (b), environment (as,
+  KEY=VALUE), working_directory (s).
+  LaunchCommand(command, activation_token, options) runs a command line as
+  HyperWM's exec does (/bin/sh -c) in a leaf cgroup of its own. Options:
+  environment (as), working_directory (s), app_id (s).
+  GetRunningApps and GetMemoryCandidates return (app_id, properties):
+  instance (s), pids (au), background (b), napped (b), frozen (b), hypertk (b),
+  never_stop (b), memory (t, bytes), unsaved_changes (b), work_in_progress (b),
+  last_used (t, CLOCK_MONOTONIC microseconds), spared (b), stopped_by_system
+  (b); readers ignore keys they do not know.
+  ForceStop(app_id) stops every instance of an app id, or the one instance
+  whose token is given: close requests are not sent, SIGTERM, then
+  cgroup.kill after the grace period.
+  BackgroundEnabled is true while zram is up and the background state is on.
+-->
+<node>
+  <interface name="org.hyperde.Apps">
+    <method name="Launch">
+      <arg name="desktop_id" type="s" direction="in"/>
+      <arg name="activation_token" type="s" direction="in"/>
+      <arg name="options" type="a{sv}" direction="in"/>
+      <arg name="pid" type="u" direction="out"/>
+    </method>
+    <method name="LaunchCommand">
+      <arg name="command" type="s" direction="in"/>
+      <arg name="activation_token" type="s" direction="in"/>
+      <arg name="options" type="a{sv}" direction="in"/>
+      <arg name="pid" type="u" direction="out"/>
+    </method>
+    <method name="GetRunningApps">
+      <arg name="apps" type="a(sa{sv})" direction="out"/>
+    </method>
+    <method name="ForceStop">
+      <arg name="app_id" type="s" direction="in"/>
+    </method>
+    <method name="GetMemoryCandidates">
+      <arg name="apps" type="a(sa{sv})" direction="out"/>
+    </method>
+    <signal name="AppsChanged"/>
+    <property name="BackgroundEnabled" type="b" access="read"/>
+  </interface>
+</node>

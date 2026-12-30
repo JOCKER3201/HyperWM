@@ -1,0 +1,48 @@
+[package]
+name = "hyperwm-acceptance-client-suites-c"
+description = "HyperWM acceptance: scenario clients and suites of the protocol group C (toplevel capture, activation, initially maximized windows, interactive move and resize)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-acceptance-group-protocols-c"
+path = "src/main.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-toplevel-capture"
+path = "src/bin/hyperwm-test-toplevel-capture.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-activation"
+path = "src/bin/hyperwm-test-activation.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-initial-maximize"
+path = "src/bin/hyperwm-test-initial-maximize.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-interactive"
+path = "src/bin/hyperwm-test-interactive.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-wl = { path = "../acceptance-wl" }
+hyperwm-ctl = { path = "../ctl" }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs"] }

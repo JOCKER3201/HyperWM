@@ -1,0 +1,21 @@
+[package]
+name = "hyperwm-acceptance-suites-workspaces"
+description = "Workspace, persistent workspace and monitor suites of the HyperWM acceptance harness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-acceptance-group-workspaces"
+path = "src/main.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-ctl = { path = "../ctl" }

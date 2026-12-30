@@ -1,0 +1,58 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.hyperde.SessionManager: served by HyperDE (the session manager) at
+  /org/hyperde/SessionManager under the bus name org.hyperde.SessionManager.
+  Part of hyperde-dbus (crates/hyperde-dbus); a test keeps this file equal to
+  what the zbus definitions serve.
+
+  Logout(mode): 0 asks the shell's end-session dialog first, 1 skips the
+  dialog unless inhibitors exist, 2 ignores inhibitors.
+  Inhibit flags (bit set): 1 logout, 2 switch user, 4 suspend, 8 idle.
+  An inhibitor ends with Uninhibit or when its caller leaves the bus.
+  InhibitedActions is the union of the active inhibitors' flags; Running is
+  true once the shell and the session's services are up.
+-->
+<node>
+  <interface name="org.hyperde.SessionManager">
+    <method name="Logout">
+      <arg name="mode" type="u" direction="in"/>
+    </method>
+    <method name="Shutdown"/>
+    <method name="Reboot"/>
+    <method name="Suspend"/>
+    <method name="CanShutdown">
+      <arg name="can" type="b" direction="out"/>
+    </method>
+    <method name="CanReboot">
+      <arg name="can" type="b" direction="out"/>
+    </method>
+    <method name="CanSuspend">
+      <arg name="can" type="b" direction="out"/>
+    </method>
+    <method name="Inhibit">
+      <arg name="app_id" type="s" direction="in"/>
+      <arg name="reason" type="s" direction="in"/>
+      <arg name="flags" type="u" direction="in"/>
+      <arg name="cookie" type="u" direction="out"/>
+    </method>
+    <method name="Uninhibit">
+      <arg name="cookie" type="u" direction="in"/>
+    </method>
+    <method name="IsInhibited">
+      <arg name="flags" type="u" direction="in"/>
+      <arg name="inhibited" type="b" direction="out"/>
+    </method>
+    <method name="GetInhibitors">
+      <arg name="inhibitors" type="ao" direction="out"/>
+    </method>
+    <signal name="InhibitorAdded">
+      <arg name="inhibitor" type="o"/>
+    </signal>
+    <signal name="InhibitorRemoved">
+      <arg name="inhibitor" type="o"/>
+    </signal>
+    <property name="InhibitedActions" type="u" access="read"/>
+    <property name="Running" type="b" access="read"/>
+  </interface>
+</node>

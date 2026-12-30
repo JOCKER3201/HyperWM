@@ -1,0 +1,9 @@
+[package]
+name = "hyperwm-icc"
+description = "ICC v2/v4 profile parsing and matrix/TRC transform data for color management"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]

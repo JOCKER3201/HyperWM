@@ -1,0 +1,34 @@
+[package]
+name = "hyperwm-acceptance-clients"
+description = "Generic test clients of the HyperWM acceptance harness: a window, a layer surface and their self-test group"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-test-window"
+path = "src/bin/window.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-layer"
+path = "src/bin/layer.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-acceptance-group-clients"
+path = "src/bin/group.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-wl = { path = "../acceptance-wl" }
+libc = "0.2"

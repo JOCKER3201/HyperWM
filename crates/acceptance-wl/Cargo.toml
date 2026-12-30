@@ -1,0 +1,14 @@
+[package]
+name = "hyperwm-acceptance-wl"
+description = "Out-of-process Wayland client toolkit for the HyperWM acceptance test clients"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+hyperwm-test-client = { path = "../test-client" }
+hyperwm-utils = { path = "../utils" }
+libc = "0.2"
+rustix = { version = "1.1", default-features = false, features = ["std", "fs"] }

@@ -1,0 +1,73 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.hyperde.AppState: served by HyperDE at /org/hyperde/AppState under the
+  bus name org.hyperde.SessionManager, for apps built with HyperTK. Part of
+  hyperde-dbus (crates/hyperde-dbus); a test keeps this file equal to what the
+  zbus definitions serve.
+
+  Register(app_id, instance) registers the caller's app instance (empty
+  instance: HyperDE makes a token) until the caller leaves the bus.
+  PushState stores the newest state (persist: keep it across reboots);
+  Restore returns it (empty when none). DisableSuddenTermination and
+  EnableSuddenTermination count unsaved changes; BeginActivity and
+  EndActivity count work in progress. StateRequested(instance) asks for the
+  state when the app leaves for the background. Freezing(instance, serial)
+  comes before the optional freezer freezes the app, which answers
+  AcknowledgeFreezing(instance, serial) within 2 s or stays napped;
+  Thawed(instance) follows a thaw. Thaw(app_id, pid) is the shell's: it
+  thaws an app (by id, or by a process when app_id is empty) and returns once
+  it runs. An app restarted after the system stopped it finds its token in
+  the environment variable HYPERDE_APP_INSTANCE.
+-->
+<node>
+  <interface name="org.hyperde.AppState">
+    <method name="Register">
+      <arg name="app_id" type="s" direction="in"/>
+      <arg name="instance" type="s" direction="in"/>
+      <arg name="instance" type="s" direction="out"/>
+    </method>
+    <method name="PushState">
+      <arg name="instance" type="s" direction="in"/>
+      <arg name="state" type="ay" direction="in"/>
+      <arg name="persist" type="b" direction="in"/>
+    </method>
+    <method name="Restore">
+      <arg name="instance" type="s" direction="in"/>
+      <arg name="state" type="ay" direction="out"/>
+    </method>
+    <method name="DisableSuddenTermination">
+      <arg name="instance" type="s" direction="in"/>
+    </method>
+    <method name="EnableSuddenTermination">
+      <arg name="instance" type="s" direction="in"/>
+    </method>
+    <method name="BeginActivity">
+      <arg name="instance" type="s" direction="in"/>
+      <arg name="reason" type="s" direction="in"/>
+      <arg name="activity" type="u" direction="out"/>
+    </method>
+    <method name="EndActivity">
+      <arg name="instance" type="s" direction="in"/>
+      <arg name="activity" type="u" direction="in"/>
+    </method>
+    <method name="AcknowledgeFreezing">
+      <arg name="instance" type="s" direction="in"/>
+      <arg name="serial" type="u" direction="in"/>
+    </method>
+    <method name="Thaw">
+      <arg name="app_id" type="s" direction="in"/>
+      <arg name="pid" type="u" direction="in"/>
+    </method>
+    <signal name="StateRequested">
+      <arg name="instance" type="s"/>
+    </signal>
+    <signal name="Freezing">
+      <arg name="instance" type="s"/>
+      <arg name="serial" type="u"/>
+    </signal>
+    <signal name="Thawed">
+      <arg name="instance" type="s"/>
+    </signal>
+  </interface>
+</node>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  The polkit action of hyperde-zram's helper org.hyperde.Memory1 (installed in
+  /usr/share/polkit-1/actions/): changing the zram configuration, which
+  resizes or resets the swap device and may overwrite a block device for
+  writeback. SetConfig asks for it on behalf of the caller, with user
+  interaction allowed, so the settings' Memory page shows an authentication
+  dialog. Reading the configuration and the statistics asks for nothing.
+-->
+<policyconfig>
+  <vendor>HyperDE</vendor>
+
+  <action id="org.hyperde.memory.configure">
+    <description>Change the memory compression (zram) settings</description>
+    <message>Authentication is required to change the memory compression settings</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

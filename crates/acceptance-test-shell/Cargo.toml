@@ -1,0 +1,31 @@
+[package]
+name = "hyperwm-acceptance-test-shell"
+description = "The acceptance harness's shell embedding suite: a test shell embedded through hyperwm-embed, its IPC request and the group binary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+doctest = false
+
+[[bin]]
+name = "hyperwm-acceptance-shell-compositor"
+path = "src/bin/hyperwm-acceptance-shell-compositor.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-acceptance-group-embed"
+path = "src/bin/hyperwm-acceptance-group-embed.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-launch = { path = "../acceptance-launch" }
+hyperwm-acceptance-probe = { path = "../acceptance-probe" }
+hyperwm-compositor = { path = "../compositor" }
+hyperwm-embed = { path = "../embed" }
+serde_json = "1"

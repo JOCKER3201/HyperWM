@@ -1,0 +1,10 @@
+[package]
+name = "hyperwm-xkb"
+description = "Port of libxkbcommon 1.13.2 to Rust: keymap compiler, rules, state, keysyms and compose"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "process"] }

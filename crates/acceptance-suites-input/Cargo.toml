@@ -1,0 +1,20 @@
+[package]
+name = "hyperwm-acceptance-suites-input"
+description = "Input suites of the HyperWM acceptance harness: key bindings, keyboard input, gestures and swipes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-acceptance-group-input"
+path = "src/main.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }

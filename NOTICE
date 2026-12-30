@@ -1,0 +1,173 @@
+HyperWM
+Version 0.0.1. Licensed under the BSD 3-Clause License (LICENSE), except
+crates/overview (hyperwm-overview), which is licensed under the Apache
+License, Version 2.0 (LICENSES/Apache-2.0.txt).
+
+Parts of HyperWM are derived from the projects below; their licences are in
+LICENSES/, and files derived from them carry an SPDX-License-Identifier line
+and a pointer to this file in their first lines (docs/CONVENTIONS.md,
+section 13).
+
+hyper-shell (Apache-2.0) - LICENSES/Apache-2.0.txt
+  Copyright 2026 The hyper-shell authors.
+  hyperwm-overview (crates/overview) ports hyper-shell's recents and the
+  window side of its gesture navigation, at commit fd0c645 of its Rust
+  port: crates/hyper-shell-logic/src/recents/, the parts of
+  crates/hyper-shell-logic/src/navigation/gesture.rs and
+  crates/hyper-shell-logic/src/core/ the overview uses,
+  crates/hyper-shell/src/recents/ and crates/hyper-shell/src/navigation/.
+  Every ported file names its hyper-shell files and the commit at its top
+  (docs/OVERVIEW.md, section 9). The overview's theme, text measurer and
+  app identities and its reading of the decoration options in
+  crates/compositor/src/overview/ follow the behaviour of hyper-shell's
+  core/theme.rs, core/fonts.rs, services/desktop_entries.rs and
+  core/hyprland_decoration.rs.
+
+DankMaterialShell (MIT) - LICENSES/MIT-DankMaterialShell.txt
+  Copyright (c) 2025 Avenge Media LLC.
+  hyper-shell's screen frame follows DankMaterialShell's proportions of
+  rounding to thickness. hyperwm-overview's tests (tests/foundations.rs and
+  tests/support/mod.rs) compute the frame radius of their fixture output from
+  those proportions, as hyper-shell's core/profile.rs states them; the
+  overview's code takes the radius from the output's style and holds none of
+  them.
+
+Material Color Utilities (Apache-2.0) - LICENSES/Apache-2.0.txt
+  Copyright Google LLC.
+  The overview's theme tests (crates/compositor/tests/overview_theme.rs) use
+  the colours of Material 3's baseline scheme, as made by Material Color
+  Utilities and listed by hyper-shell's core/baseline.rs. The overview's
+  colours themselves are computed by hypertk-color (below).
+
+The Android Open Source Project, android17-qpr2-release (Apache-2.0) -
+LICENSES/Apache-2.0.txt
+  Copyright The Android Open Source Project.
+  hyper-shell's recents and gesture navigation, and so hyperwm-overview,
+  follow the behaviour, layout rules, sizes, thresholds, springs and
+  curves of packages/apps/Launcher3 (quickstep: RecentsView,
+  DesktopTaskView, AddDesktopButton, ClearAllButton, AbsSwipeUpHandler,
+  TaskViewDragController, TaskViewDismissTouchController,
+  AnimatorControllerWithResistance, OtherActivityInputConsumer,
+  MotionPauseDetector, NavBarToHomeTouchController and their dimens.xml),
+  of frameworks/libs/systemui (animationlib's Interpolators), of SystemUI's
+  navigation handle and of androidx's SpringForce (the springs' parameters
+  and steps).
+
+HyperTK 0.0.1 (Apache-2.0; hypertk-evdev, hypertk-libinput and
+hypertk-uevent BSD-3-Clause) - LICENSES/Apache-2.0.txt
+  HyperWM links these crates of the HyperTK project as path dependencies:
+  hypertk-luaconf (the layered Lua settings files: locations, plans,
+  catalogues, evaluation, reports and the file watcher), hypertk-gvariant,
+  hypertk-gvdb and hypertk-dconf (the cursor theme sync),
+  hypertk-evdev, hypertk-libinput and hypertk-uevent (the input
+  stack, which moved from HyperWM to HyperTK on 2026-12-26 with HyperWM's
+  licence), hypertk-gestures (gesture recognition), hypertk-anim
+  (springs and easing curves), hypertk-color (Material colour roles; a
+  port of Material Color Utilities, copyright Google LLC, Apache-2.0),
+  hypertk-text (fonts, shaping and layout), hypertk-image (image decoding
+  and icon themes), hypertk-svc-desktop (desktop entries) and
+  hypertk-core (geometry and XDG directories). HyperTK's NOTICE lists the
+  works those crates port or follow (among them AOSP, androidx, libinput,
+  libevdev and Material Color Utilities).
+
+Fleet Picture and tools (docs/PICTURE.md) derives from these projects as well;
+every derived file carries an SPDX-License-Identifier line at its top:
+
+hyprwire 0.3.1 (BSD-3-Clause) - LICENSES/hyprwire-BSD-3-Clause.txt
+  Copyright (c) 2025, Hypr Development.
+  No code derived from it remains.
+
+xdg-desktop-portal-hyprland 1.5.0 (BSD-3-Clause) -
+LICENSES/xdg-desktop-portal-hyprland-BSD-3-Clause.txt
+  Copyright (c) 2023, vaxerski.
+  hyperwm-portal (crates/portal) ports the portal and the picker's data
+  protocol.
+
+aquamarine 0.16.0 (BSD-3-Clause) - LICENSES/aquamarine-BSD-3-Clause.txt
+  Copyright (c) 2024, Hypr Development.
+  hyperwm-backend (crates/backend) ports the backend library; in this fleet
+  its nested Wayland backend (backend/Wayland.cpp) and the tests that
+  accompany it.
+
+PipeWire 1.6.12 (MIT) - LICENSES/pipewire-MIT.txt
+  Copyright (c) 2018 Wim Taymans.
+  hyperwm-pipewire-stream (crates/pipewire-stream) ports the parts of the
+  stream, the client node and the buffers that hypertk-pipewire lacks.
+
+HyperTK 0.0.1, further crates (Apache-2.0) - LICENSES/Apache-2.0.txt
+  hyperwm-backend's nested Wayland backend and hyperwm-portal use
+  hypertk-wayland-client (the client half of libwayland) and
+  hypertk-protocols (generated client bindings); hyperwm-pipewire-stream
+  uses hypertk-pipewire (PipeWire's protocol layer, a port of PipeWire
+  1.6.12, MIT) and hypertk-core (its event loop).
+
+Earlier fleets derived from these projects; every derived file carries an
+SPDX-License-Identifier line at its top, and the licence texts are in
+LICENSES/:
+
+Hyprland 0.57.2 (BSD-3-Clause) - LICENSES/Hyprland-BSD-3-Clause.txt
+  Copyright (c) 2022-2026, vaxerski.
+  hyperwm-compositor (crates/compositor), hyperwm-config, hyperwm-icc and
+  the ctl and start crates port Hyprland. The protocol XML files
+  bundled with Hyprland keep their own notices (LICENSES/hyprland-bundled-MIT.txt
+  and LICENSES/hyprland-bundled-HPND-sell-variant.txt).
+
+hyprutils 0.14.5, hyprgraphics 0.8.0, hyprcursor 0.1.14, hyprwayland-scanner
+0.4.6 and hyprland-protocols 0.8.0 (BSD-3-Clause) - LICENSES/hyprutils-BSD-3-Clause.txt,
+LICENSES/hyprgraphics-BSD-3-Clause.txt, LICENSES/hyprcursor-BSD-3-Clause.txt,
+LICENSES/hyprwayland-scanner-BSD-3-Clause.txt and
+LICENSES/hyprland-protocols-BSD-3-Clause.txt
+  Copyright (c) 2022 to 2024, Hypr Development.
+  hyperwm-utils, hyperwm-graphics, hyperwm-cursor, hyperwm-scanner and the
+  protocol XML files of hyperwm-protocols port or include them.
+
+The XML files that LICENSES/hyprland-bundled-MIT.txt,
+LICENSES/hyprland-bundled-HPND-sell-variant.txt and
+LICENSES/wayland-drm-HPND-sell-variant.txt describe as vendored in
+crates/protocols/protocols/hyprland/ are now in
+crates/protocols/protocols/bundled/, and the hyprland-protocols XML files are in
+crates/protocols/protocols/hyperwm/ under hyperwm-* names.
+
+libwayland 1.26.0 and wayland-protocols (MIT) - LICENSES/wayland-MIT.txt and
+LICENSES/wayland-protocols-MIT.txt (wayland-drm: LICENSES/wayland-drm-HPND-sell-variant.txt)
+  hyperwm-wayland-server ports the server half of libwayland.
+
+libxkbcommon 1.13.2 (MIT) - LICENSES/libxkbcommon-MIT.txt
+  hyperwm-xkb ports the keymap compiler and compose tables.
+
+libei 1.6.0 (MIT) - LICENSES/libei-MIT.txt
+  Copyright (c) 2020, Red Hat, Inc. hyperwm-eis replaces libei's protocol
+  generator and ports its server side.
+
+libdisplay-info 0.3.0 (MIT) - LICENSES/libdisplay-info-MIT.txt
+  Copyright (c) 2022, The libdisplay-info Contributors. hyperwm-displayinfo
+  ports the EDID and DisplayID parser, with the DisplayID v2 data block and
+  CTA-861 changes of libdisplay-info 0.4.0 (same licence).
+
+seatd 0.9.3 (MIT) - LICENSES/seatd-MIT.txt
+  Copyright (c) 2020, Kenny Levinsen. hyperwm-seat ports libseat's session
+  backends.
+
+libdrm (MIT), the Linux kernel's DRM uapi headers (MIT) and pixman (MIT) -
+LICENSES/libdrm-MIT.txt, LICENSES/linux-drm-uapi-MIT.txt and
+LICENSES/pixman-MIT.txt
+  hyperwm-drm is the libdrm API subset aquamarine uses, on the kernel uapi;
+  hyperwm-utils ports the pixman 32-bit region API that hyprutils uses.
+
+Lua scripting (docs/SCRIPTING.md) links these MIT-licensed projects; their
+licence texts are in LICENSES/:
+
+Lua 5.5.1 (MIT) - LICENSES/lua-MIT.txt
+  Copyright (C) 1994-2026 Lua.org, PUC-Rio. hyperwm-lua embeds the Lua
+  interpreter, built from the sources that the lua-src crate vendors.
+
+mlua 0.12.3 with mlua-sys 0.14.0 (MIT) - LICENSES/mlua-MIT.txt
+  Copyright (c) 2019-2021 A. Orlenko, Copyright (c) 2017 rlua. hyperwm-lua
+  and hyperwm-compositor use mlua's bindings to the interpreter. The Lua
+  API of hyperwm-lua (crates/lua/src/api.rs, crates/lua/src/dsp.lua)
+  follows the shape of Hyprland 0.57.2's Lua configuration (above).
+
+lua-src 551.1.1 (MIT) - LICENSES/lua-src-MIT.txt
+  Copyright (c) 2020 Aleksandr Orlenko. The build helper that vendors the
+  Lua 5.5.1 sources and compiles them into the binary (statically linked,
+  no run-time dependency).

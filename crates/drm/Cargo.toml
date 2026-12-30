@@ -1,0 +1,10 @@
+[package]
+name = "hyperwm-drm"
+description = "DRM/KMS layer for HyperWM: the libdrm API subset the backend uses, on the kernel uapi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "mm"] }

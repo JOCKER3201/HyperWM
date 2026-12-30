@@ -1,0 +1,96 @@
+.\" SPDX-License-Identifier: BSD-3-Clause
+.\" Copyright notices: see NOTICE and LICENSES/.
+.TH START-HYPERWM 1 "2026-12-28" "HyperWM 0.0.1" "User Commands"
+.SH NAME
+start-hyperwm \- start HyperWM under a watchdog
+.SH SYNOPSIS
+.B start-hyperwm
+.RB [ \-\-path
+.IR path ]
+.RB [ \-\-no\-nixgl "] [" \-\-force\-nixgl ]
+.RB [ \-\- " " \fIhyperwm\-argument\fP " ...]"
+.br
+.B start-hyperwm
+.B \-\-help
+.SH DESCRIPTION
+.B start-hyperwm
+starts the compositor
+.BR hyperwm (1)
+and keeps it running.
+It opens a pipe to the compositor (the compositor's
+.B \-\-watchdog\-fd
+option) through which the compositor tells it when the session is locked or
+unlocked, and it makes the compositor die with it.
+.PP
+When the compositor ends cleanly,
+.B start-hyperwm
+ends too.
+When it ends in any other way (a crash or a kill by a signal) the watchdog logs
+it and starts the compositor again in safe mode
+.RB ( \-\-safe\-mode ).
+If the session was locked when the compositor died, the new compositor is
+started with
+.B \-\-locked
+so that the session stays locked.
+.PP
+SIGTERM and SIGINT make the watchdog quit the compositor and exit with status 0.
+.PP
+The log lines of the watchdog are written to the standard output under the
+name
+.BR start\-hyperwm .
+.SH OPTIONS
+.TP
+.BR \-p ", " \-\-path " \fIpath\fP"
+The compositor to start, instead of
+.B hyperwm
+found through
+.BR PATH .
+.BR hyperde (1)
+uses this option to start the standalone compositor
+.RB ( "\-\-path hyperwm" )
+or the compositor with the embedded shell
+.RB ( "\-\-path hyper\-shell" ).
+.TP
+.B \-\-no\-nixgl
+Never use nixGL.
+.TP
+.B \-\-force\-nixgl
+Always use nixGL (the compositor is started as an argument of
+.BR nixGL ).
+.TP
+.B \-\-
+Everything after it is passed to the compositor, for example
+.BR "start\-hyperwm \-\- \-\-help" .
+.TP
+.BR \-h ", " \-\-help
+Print the help text and exit with status 0.
+.PP
+Without
+.BR \-\-no\-nixgl " and " \-\-force\-nixgl
+the watchdog asks the
+.B hyperwm
+found in
+.B PATH
+for its version information and uses nixGL only when that build was made with
+Nix, which a HyperWM build is not.
+.SH ENVIRONMENT
+.TP
+.B PATH
+Where the compositor, given without a directory, and nixGL are searched.
+.PP
+The environment is otherwise passed to the compositor unchanged.
+.SH EXIT STATUS
+.TP
+.B 0
+The compositor ended cleanly, the watchdog was terminated by SIGTERM or SIGINT,
+or the help was printed.
+.TP
+.B 1
+An option that needs a value had none (\fB\-\-path\fP), nixGL is needed but not
+installed, or the watchdog could not run (a pipe or
+.BR poll (2)
+failed).
+.SH SEE ALSO
+.BR hyperwm (1),
+.BR hyperctl (1),
+.BR hyperde (1)

@@ -1,0 +1,13 @@
+[package]
+name = "hyperwm-proto-a"
+description = "Design prototype A for HyperWM: reference-counted smart pointers, signals and generated-style Wayland resource dispatch"
+version = "0.0.1"
+edition = "2024"
+license = "BSD-3-Clause"
+rust-version = "1.99"
+publish = false
+
+# Standalone crate: the parent workspace excludes design/.
+[workspace]
+
+[dependencies]

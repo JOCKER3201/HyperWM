@@ -1,0 +1,14 @@
+[package]
+name = "hyperwm-lua"
+description = "Lua configuration and scripting for HyperWM: the layered hyperwm.lua loader, hyperctl eval and repl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# The layered settings files: plans, staging, per-file environments, require
+# and the time limits (Apache-2.0). Only evaluation; HyperWM watches its files
+# with its own registration of the watcher.
+hypertk-luaconf = { path = "../../../hypertk/crates/luaconf", default-features = false, features = ["eval"] }
+mlua = { version = "0.12.3", features = ["lua55", "vendored"] }

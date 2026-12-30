@@ -1,0 +1,17 @@
+[package]
+name = "hyperwm-scanner"
+description = "Generates Rust protocol bindings for HyperWM from Wayland protocol XML"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quick-xml = "0.41"
+
+[dev-dependencies]
+# Tests only (docs/API.md, section 1): tests/core_tables.rs compares the core
+# interface tables, tests/compile_server.rs builds the generated server code
+# against the real runtime.
+hyperwm-utils = { path = "../utils" }
+hyperwm-wayland-server = { path = "../wayland-server" }

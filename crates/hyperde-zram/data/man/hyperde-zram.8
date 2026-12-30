@@ -1,0 +1,219 @@
+.\" SPDX-License-Identifier: BSD-3-Clause
+.\" Copyright notices: see NOTICE and LICENSES/.
+.TH HYPERDE-ZRAM 8 "2026-12-28" "HyperWM 0.0.1" "System Administration"
+.SH NAME
+hyperde\-zram \- set up zram swap and serve the HyperDE memory service
+.SH SYNOPSIS
+.B hyperde\-zram daemon
+.RB [ \-\-config
+.IR FILE ]
+.br
+.B hyperde\-zram setup
+.RB [ \-\-config
+.IR FILE ]
+.br
+.B hyperde\-zram teardown
+.br
+.B hyperde\-zram status
+.RB [ \-\-root
+.IR DIR ]
+.RB [ \-\-config
+.IR FILE ]
+.br
+.B hyperde\-zram check\-config
+.I FILE
+.br
+.B hyperde\-zram
+.RB ( \-\-version " | " \-\-help )
+.SH DESCRIPTION
+.B hyperde\-zram
+configures a compressed swap device in RAM
+.RI ( /dev/zram0 )
+from a configuration file and serves the system bus name
+.B org.hyperde.Memory1
+for HyperDE.
+The commands that change the system must run as root.
+.PP
+.B daemon
+brings zram to the configuration, then serves
+.B org.hyperde.Memory1
+on the system bus until it is stopped.
+The device is set up first, so the service answers also when zram cannot be
+set up; its clients learn that from the property
+.BR Active ,
+which is then false.
+.PP
+The device is set up in the order the kernel needs: load the module, choose the
+compression algorithm, give the writeback device, set the size, make the swap
+area, switch it on with its priority, then set the writeback limit,
+.B vm.swappiness
+and
+.BR vm.page\-cluster .
+A change of the size or the algorithm swaps the device off, resets it and sets
+it up again.
+When swapping off is not possible, because there is not enough free memory to
+take the compressed pages back, the configuration is stored and applies at the
+next boot.
+Rarely used pages are written back to the writeback device in rounds, within the
+daily limit.
+.PP
+The service
+.B org.hyperde.Memory1
+offers
+.BR Config ,
+.BR SetConfig ,
+.BR Stats ,
+.BR ProtectProcesses ,
+.B DelegateCgroup
+and the property
+.BR Active .
+.B SetConfig
+asks polkit for the action
+.B org.hyperde.memory.configure
+on behalf of the caller, so the settings application can show an authentication
+dialog;
+.B ProtectProcesses
+accepts only the caller's own processes and gives them a negative
+.BR oom_score_adj ;
+.B DelegateCgroup
+makes a cgroup subtree for the caller's session and hands it to the caller;
+when the login manager keeps the session in a cgroup of its own, the subtree is
+made below it, so that no process leaves its login session.
+Reading the configuration and the statistics asks for nothing.
+.SH COMMANDS
+.TP
+.B daemon
+Set zram up and serve the service (root).
+Returns only when it fails.
+.TP
+.B setup
+Bring zram to the configuration once (root).
+Prints the steps taken.
+It fails when zram runs with another configuration and cannot be swapped off.
+.TP
+.B teardown
+Swap zram off and reset the device (root).
+.TP
+.B status
+Print the configuration, the device (size, algorithm, swap state and priority,
+writeback device) and the statistics (stored, compressed, memory used and the
+compression ratio).
+.B \-\-root
+reads the files below
+.I DIR
+instead of
+.IR / .
+.TP
+.B check\-config
+Check a configuration file without touching the system.
+Prints
+.IB FILE ": ok"
+or the error.
+.SH OPTIONS
+.TP
+.BI \-\-config " FILE"
+The configuration file (an absolute path), instead of
+.IR /etc/hyperde/zram.conf .
+.TP
+.BI \-\-root " DIR"
+For
+.BR status ,
+the root directory below which the system files are read (an absolute path).
+.TP
+.BR \-V ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print the usage and exit.
+.SH CONFIGURATION
+The file has one
+.IB key " = " value
+per line.
+A key may appear once; an unknown key, a bad value or a value out of range
+stops the service from setting zram up.
+A missing file means the defaults shown here.
+The packaged example is
+.IR /usr/share/hyperde\-rust/zram.conf ;
+the settings application rewrites the file, and its comments are lost then.
+.TP
+.B size_percent
+The uncompressed size of the device as a percentage of the RAM, 1 to 200
+(default 50).
+.TP
+.B size_bytes
+The size in bytes, at least 64 MiB; use it instead of
+.BR size_percent .
+.TP
+.B algorithm
+A compression algorithm the kernel offers, see
+.I /sys/block/zram0/comp_algorithm
+(default
+.BR zstd ).
+.TP
+.B priority
+The swap priority, 0 to 32767 (default 100), above the priority of swap on disk.
+.TP
+.B writeback_device
+A block device for writeback; empty for none (default).
+The kernel needs
+.B CONFIG_ZRAM_WRITEBACK
+and the device must be unused: zram overwrites it entirely.
+.TP
+.B writeback_limit
+At most this many bytes, a multiple of 4096, are written back per day; 0 means
+no limit (default).
+.TP
+.B writeback_idle_seconds
+A page is written back when it has not been used for this long (default 3600).
+.TP
+.B writeback_interval_seconds
+Seconds between two writeback rounds, 60 to 86400 (default 3600).
+.TP
+.B mem_limit_bytes
+Caps the memory the compressed pages may take; 0 means no cap (default).
+.TP
+.B swappiness
+.B vm.swappiness
+(default 180, range 0 to 200).
+.TP
+.B page_cluster
+.B vm.page\-cluster
+(default 0).
+.SH FILES
+.TP
+.I /etc/hyperde/zram.conf
+The configuration file.
+.TP
+.I /sys/block/zram0
+The device in sysfs.
+.TP
+.I /usr/share/dbus\-1/system\-services/org.hyperde.Memory1.service
+D-Bus activation of the service, as root.
+.TP
+.I /usr/share/dbus\-1/system.d/org.hyperde.Memory1.conf
+The system bus policy: only root owns the name, anyone may call it.
+.TP
+.I /usr/share/polkit\-1/actions/org.hyperde.memory.policy
+The polkit action
+.BR org.hyperde.memory.configure .
+.TP
+.I hyperde\-zram
+The dinit service file, installed in the service directory of dinit.
+Use either it or the bus activation file, because a
+second instance cannot get the bus name and exits.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+A failure, including a command that needs root and was not run as root.
+.TP
+.B 2
+A usage error.
+.PP
+The log lines are written to the standard error output, one per event, for the
+init system to collect.
+.SH SEE ALSO
+.BR hyperde (1),
+.BR hyperwm (1)

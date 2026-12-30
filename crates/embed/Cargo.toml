@@ -1,0 +1,12 @@
+[package]
+name = "hyperwm-embed"
+description = "The interface through which the shell runs inside the HyperWM compositor: types and traits only"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# Vulkan handle types of the shared device and the images the shell hands
+# over (types only; nothing is loaded or called here).
+ash = { version = "=0.38.0", default-features = false, features = ["std", "debug"] }

@@ -1,0 +1,28 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  The inhibitor subset of org.gnome.SessionManager as HyperDE answers it, at
+  /org/gnome/SessionManager under the bus name org.gnome.SessionManager, for
+  GTK's gtk_application_inhibit and xdg-desktop-portal's gtk and gnome
+  backends. Flags: 1 logout, 2 switch user, 4 suspend, 8 idle. Other methods
+  of gnome-session's interface are not offered. Written from the published
+  method signatures; no gnome-session code or XML is used.
+-->
+<node>
+  <interface name="org.gnome.SessionManager">
+    <method name="Inhibit">
+      <arg name="app_id" type="s" direction="in"/>
+      <arg name="toplevel_xid" type="u" direction="in"/>
+      <arg name="reason" type="s" direction="in"/>
+      <arg name="flags" type="u" direction="in"/>
+      <arg name="inhibit_cookie" type="u" direction="out"/>
+    </method>
+    <method name="Uninhibit">
+      <arg name="inhibit_cookie" type="u" direction="in"/>
+    </method>
+    <method name="IsInhibited">
+      <arg name="flags" type="u" direction="in"/>
+      <arg name="is_inhibited" type="b" direction="out"/>
+    </method>
+  </interface>
+</node>

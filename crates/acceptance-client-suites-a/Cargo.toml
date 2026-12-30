@@ -1,0 +1,52 @@
+[package]
+name = "hyperwm-acceptance-client-suites-a"
+description = "HyperWM acceptance: scenario clients and suites of the protocol group A (child windows, fullscreen on an output, keyboard modifiers, pointer constraints, pointer scroll)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-acceptance-group-protocols-a"
+path = "src/main.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-child-window"
+path = "src/bin/hyperwm-test-child-window.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-fullscreen-output"
+path = "src/bin/hyperwm-test-fullscreen-output.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-keyboard-modifiers"
+path = "src/bin/hyperwm-test-keyboard-modifiers.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-pointer-constraints"
+path = "src/bin/hyperwm-test-pointer-constraints.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-pointer-scroll"
+path = "src/bin/hyperwm-test-pointer-scroll.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-wl = { path = "../acceptance-wl" }

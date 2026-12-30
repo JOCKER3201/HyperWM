@@ -1,0 +1,270 @@
+[package]
+name = "hyperwm-compositor"
+description = "HyperWM: the compositor as a library the shell embeds, and the standalone window manager `hyperwm`"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+# src/main.rs is the library module `main`; the binary is
+# src/bin/hyperwm.rs.
+autobins = false
+
+[[bin]]
+name = "hyperwm"
+path = "src/bin/hyperwm.rs"
+
+# Test support only: the stand-in for `hyperwm-dialog` that the
+# AsyncDialogBox tests (tests/helpers_misc.rs) put in a private PATH; Cargo
+# builds it for the integration tests and exposes its path as
+# CARGO_BIN_EXE_hyperwm-test-dialog. Not part of the product.
+[[bin]]
+name = "hyperwm-test-dialog"
+path = "tests/dialog_support/hyperwm_test_dialog.rs"
+test = false
+doc = false
+
+# Test support only: the stand-in for `Xwayland` that the real-Xwayland tests
+# (tests/xwayland_server.rs) put into the server's environment; it runs
+# /usr/bin/Xwayland in a private user and mount namespace whose /tmp is the
+# test's directory, with core dumps disabled (Xwayland runs with -core and
+# aborts at teardown). Exposed as CARGO_BIN_EXE_hyperwm-test-xwayland. Not part
+# of the product.
+[[bin]]
+name = "hyperwm-test-xwayland"
+path = "tests/xwayland_support/hyperwm_test_xwayland.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-utils = { path = "../utils" }
+hyperwm-wayland-server = { path = "../wayland-server" }
+hyperwm-protocols = { path = "../protocols" }
+hyperwm-backend = { path = "../backend" }
+hyperwm-drm = { path = "../drm" }
+hyperwm-vulkan = { path = "../vulkan" }
+hyperwm-config = { path = "../config" }
+hyperwm-graphics = { path = "../graphics" }
+hyperwm-icc = { path = "../icc" }
+hyperwm-embed = { path = "../embed" }
+# The EIS server of the input capture protocol (managers/input/Eis; fleet
+# Desktop): a reimplementation of libei's libeis.
+hyperwm-eis = { path = "../eis" }
+# The keyboard devices' keymaps and states (devices/IKeyboard; fleet Desktop).
+hyperwm-xkb = { path = "../xkb" }
+# The Xcursor theme reader of the XCursor manager.
+hyperwm-xcursor = { path = "../xcursor" }
+# dconf access: the cursor theme's sync to GSettings, read-only path
+# dependencies on the HyperTK repository.
+hypertk-gvariant = { path = "../../../hypertk/crates/gvariant" }
+hypertk-dconf = { path = "../../../hypertk/crates/dconf" }
+# Gesture recognition (touchpad and touchscreen recognisers, the bottom
+# edge's navigation gesture, the Router that offers every gesture's begin to
+# the embedded shell before the bindings), without its "toolkit" feature;
+# read-only path dependency on the HyperTK repository (docs/DESKTOP.md,
+# section 4.6).
+hypertk-gestures = { path = "../../../hypertk/crates/gestures" }
+# CMouse asks the libinput device whether it is a touchpad (devices/Mouse;
+# fleet Desktop); read-only path dependency on the HyperTK repository.
+hypertk-libinput = { path = "../../../hypertk/crates/libinput" }
+# HyperWM's window overview as plain logic (Apache-2.0, derived from hyper-shell's
+# recents; docs/OVERVIEW.md); src/overview is its glue.
+hyperwm-overview = { path = "../overview" }
+# The overview's theme (Material colour roles from the shell's seed or
+# wallpaper), its text measurer, its app names and icons, and the XDG
+# directories they are found in (docs/OVERVIEW.md sections 5 and 6);
+# read-only path dependencies on the HyperTK repository, without its
+# EventLoop, Prop or toolkit types.
+hypertk-color = { path = "../../../hypertk/crates/color" }
+hypertk-core = { path = "../../../hypertk/crates/core" }
+hypertk-image = { path = "../../../hypertk/crates/image" }
+hypertk-svc-desktop = { path = "../../../hypertk/crates/svc-desktop" }
+hypertk-text = { path = "../../../hypertk/crates/text" }
+libc = "0.2"
+# The regular expressions of the window and layer rules, the permissions and
+# swallowing (docs/MAP.md, section 7).
+regex = "1"
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "mm", "net", "pipe", "process", "event", "time", "thread", "termios"] }
+# iio-sensor-proxy's accelerometer over D-Bus for the automatic rotation
+# (managers/rotation_manager.rs; fleet Desktop, docs/DESKTOP.md section 4.10).
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+# Xwayland's window manager on x11rb (src/xwayland; fleet Picture and tools,
+# unit xwayland).
+hyperwm-x11 = { path = "../x11" }
+# The user's screen shader (`decoration:screen_shader`) is compiled at run
+# time: GLSL to SPIR-V with the naga version xtask uses (render/screen_shader.rs;
+# fleet Picture and tools, unit render-core; docs/PICTURE.md section "User
+# screen shaders"). glsl-in builds only together with another frontend.
+naga = { version = "=30.0.1", default-features = false, features = ["glsl-in", "wgsl-in", "spv-out"] }
+# HyperDE's Apps interface for `exec` through `LaunchCommand` (src/home/launch.rs;
+# fleet Picture and tools, unit hidden-windows; docs/BACKGROUND.md section 4).
+hyperde-dbus = { path = "../hyperde-dbus" }
+# Lua scripting (src/lua; docs/SCRIPTING.md): the engine, and mlua for the
+# API modules the compositor compiles (src/lua/bindings.rs, feature lua-api).
+hyperwm-lua = { path = "../lua" }
+mlua = { version = "0.12.3", features = ["lua55", "vendored"] }
+# The layered settings files (docs/CONFIG.md): locations, plans, generations,
+# the watcher of the files, and the report types of j/configsources and
+# j/configfiles with their wire format (Apache-2.0); read-only path dependency
+# on the HyperTK repository.
+hypertk-luaconf = { path = "../../../hypertk/crates/luaconf", default-features = false, features = ["eval", "watch", "serde"] }
+# The JSON of j/configsources and j/configfiles.
+serde_json = "1"
+
+[features]
+# The Lua API modules that use the compositor's state (crates/lua/src/{events,
+# query,objects,notify,timer,layout}.rs, compiled in src/lua/bindings.rs):
+# part of every default build, so the hyperwm binary and the embedded shell
+# ship `hyperwm.on`, the queries and objects, notifications, timers and Lua
+# layouts (docs/SCRIPTING.md). Turning the feature off leaves the engine and
+# the configuration API only.
+default = ["lua-api"]
+lua-api = []
+
+[dev-dependencies]
+# The window manager's tests run against hyperwm-x11's in-process fake X
+# server (unit xwayland).
+hyperwm-x11 = { path = "../x11", features = ["fake-server"] }
+# In-process Wayland clients for the protocol tests (generated client
+# bindings and a minimal runtime), never the user's compositor.
+hyperwm-test-client = { path = "../test-client" }
+# The mock DRM device for the linux-dmabuf and DRM syncobj tests (unit
+# dmabuf-syncobj), never real hardware.
+hyperwm-drm-mock = { path = "../drm-mock" }
+# The startup test on the DRM backend reuses hyperwm-backend's test
+# environment (crates/backend/tests/common: fixture sysfs tree, fake seat,
+# simulated input devices), which needs these (unit compositor-init).
+hypertk-evdev = { path = "../../../hypertk/crates/evdev" }
+hypertk-libinput = { path = "../../../hypertk/crates/libinput" }
+hypertk-uevent = { path = "../../../hypertk/crates/uevent" }
+# The startup test on the nested Wayland backend reuses hyperwm-backend's
+# in-process host compositor (crates/backend/tests/wayland_host), whose
+# interface tables are hypertk-protocols' (unit nested-backend); read-only
+# path dependency on the HyperTK repository.
+hypertk-protocols = { path = "../../../hypertk/crates/protocols" }
+# The dconf tests of the configuration manager wait for the private writer
+# service's bus name on their private dbus-daemon (unit config-manager).
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+
+# Buffer creation through linux-dmabuf on hyperwm-vulkan: selects lavapipe
+# from `main` before any Vulkan instance exists (unit dmabuf-syncobj;
+# docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "dmabuf_vulkan"
+harness = false
+
+# The renderer's Vulkan backend on lavapipe: selects lavapipe from `main`
+# before any Vulkan instance exists (unit render-vulkan; docs/PICTURE.md).
+[[test]]
+name = "render_vulkan"
+harness = false
+
+# The renderer's shader modules drawn on lavapipe into small targets and read
+# back (unit shaders; docs/PICTURE.md section 7): `main` selects lavapipe
+# before any Vulkan instance exists (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "shader_pixels"
+harness = false
+
+# The backend-neutral renderer on lavapipe: frames into framebuffers and the
+# headless backend's swapchain read back, the user's screen shader, damage
+# (unit render-core; docs/PICTURE.md). `main` selects lavapipe before any
+# Vulkan instance exists (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "render_core"
+harness = false
+
+# The renderer drawing a real scene on lavapipe: render_monitor with a window,
+# a layer, a popup, the cursor, fade-outs and a session lock, the snapshots,
+# the fullscreen colour settings and the direct-scanout decisions (unit
+# render-core; docs/PICTURE.md section 7). `main` selects lavapipe before any
+# Vulkan instance exists (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "render_core_scene"
+harness = false
+
+# Frames ended through the render pass on lavapipe, read back (unit
+# pass-scene; docs/PICTURE.md). `main` selects lavapipe before any Vulkan
+# instance exists (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "render_pass_pixels"
+harness = false
+
+# The wobble transformer drawn on lavapipe and compared with a CPU
+# rasterisation of its mesh (unit transformers-effects; docs/PICTURE.md):
+# `main` selects lavapipe before any Vulkan instance exists
+# (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "transformer_pixels"
+harness = false
+
+# The overlays (error bar, notifications, debug overlay), the background, the
+# assets and the lock-dead screen drawn on lavapipe and read back
+# (unit overlays; docs/PICTURE.md section 7): `main` selects lavapipe before
+# any Vulkan instance exists (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "overlays"
+harness = false
+
+# The decorations (border, drop shadow, inner glow, group bar) drawn on
+# lavapipe through the element renderer and read back (unit decorations;
+# docs/PICTURE.md): `main` selects lavapipe before any Vulkan instance exists
+# (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "decorations_pixels"
+harness = false
+
+# The overview's pass element drawn on lavapipe and read back: the scene's
+# sub-elements, perspective covers, rounded clips, shadows, borders, symbols,
+# icons, text, the cache and the running overview (unit overview-render;
+# docs/PICTURE.md section 7): `main` selects lavapipe before any Vulkan
+# instance exists (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "overview_render"
+harness = false
+
+# The embedded shell's drawing on lavapipe: a test shell's images and scene
+# through the render pass read back, the frame clock, image releases, the
+# session lock, a shell restarted after a panic in render, the event loop of
+# contract 1.5, a window's shm buffer as its texture, the unmap effect's held
+# fadeout (unit embed-render; docs/PICTURE.md section 7): `main` selects
+# lavapipe before any Vulkan instance exists (docs/FOUNDATION.md, "Vulkan
+# tests").
+[[test]]
+name = "embed_render"
+harness = false
+
+# The embedded shell's frame requests on the headless backend with the
+# renderer on lavapipe: a shell that asks for frames (`needs_frame`,
+# `Host::schedule_frame` during its render) is called once per frame with no
+# other damage, frames stop when it stops asking, a kiosk output does not
+# loop (docs/PICTURE.md section 4.8): `main` selects lavapipe before any
+# Vulkan instance exists (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "embed_frames"
+harness = false
+
+# The blur providers drawn on lavapipe and read back: the dual Kawase passes,
+# every variant's finish, the water and fluid jar simulations (unit blur;
+# docs/PICTURE.md section 7): `main` selects lavapipe before any Vulkan
+# instance exists (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "blur_pixels"
+harness = false
+
+# The screen sharing copies on the Vulkan renderer on lavapipe: a monitor's
+# mirror copied into a client dmabuf (through the renderer's completion) and
+# into a client shm buffer, read back (unit capture; docs/PICTURE.md section
+# 7): `main` selects lavapipe before any Vulkan instance exists
+# (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "capture_lavapipe"
+harness = false
+
+# A kiosk output's frame on lavapipe, read back: black while nothing shows,
+# the kiosk window filling the output, black while the session is locked and
+# the `kiosk_over_lock` exception (unit kiosk; docs/KIOSK.md sections 3 and 5):
+# `main` selects lavapipe before any Vulkan instance exists
+# (docs/FOUNDATION.md, "Vulkan tests").
+[[test]]
+name = "kiosk_render"
+harness = false

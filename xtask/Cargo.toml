@@ -1,0 +1,20 @@
+[package]
+name = "xtask"
+description = "HyperWM workspace tasks: the license gate, shader compilation, the generated Lua settings documentation and source tarballs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+# The gzip stream of `cargo xtask dist` (the lock's flate2 with its default backend).
+flate2 = "1.1"
+serde_json = "1"
+# GLSL to SPIR-V for `cargo xtask shaders` (the compositor's committed shaders; the one run-time use is the
+# compositor's compiler for the user's screen shader, docs/PICTURE.md). naga 30.0.1 compiles its
+# GLSL frontend only together with another frontend (src/front/mod.rs gates the interpolator on spv-in or
+# wgsl-in), so wgsl-in is enabled too.
+naga = { version = "=30.0.1", default-features = false, features = ["glsl-in", "wgsl-in", "spv-out"] }
+# The catalogue and list specifications for `cargo xtask luameta`.
+hyperwm-config = { path = "../crates/config" }

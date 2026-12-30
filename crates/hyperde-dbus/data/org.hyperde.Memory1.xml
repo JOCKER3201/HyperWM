@@ -1,0 +1,66 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.hyperde.Memory1: served by hyperde-zram, a root process, at
+  /org/hyperde/Memory1 under the bus name org.hyperde.Memory1 on the SYSTEM
+  bus. Read by HyperDE (whether zram is up) and by HyperTK's Memory page.
+
+  Config and SetConfig use the same dictionary: size_percent (u) or
+  size_bytes (t), algorithm (s), priority (i), writeback_device (s, empty for
+  none), writeback_limit (t, bytes per day, 0 for none),
+  writeback_idle_seconds (u), writeback_interval_seconds (u),
+  mem_limit_bytes (t, 0 for none), swappiness (u), page_cluster (u).
+  SetConfig merges the given keys onto the stored configuration; every
+  value is validated and a bad request is answered with InvalidArgs. It asks
+  polkit for org.hyperde.memory.configure on behalf of the caller. Its result
+  holds applied (b), next_boot (b) and, with next_boot, reason (s).
+
+  Stats carries mm_stat's fields by name as t (orig_data_size,
+  compr_data_size, mem_used_total, mem_limit, mem_used_max, same_pages,
+  pages_compacted, huge_pages, huge_pages_since), algorithms (as), algorithm
+  (s), disksize (t), ram_total (t), writeback_supported (b) and, with a
+  writeback device, bd_count, bd_reads, bd_writes (t).
+
+  ProtectProcesses gives processes of the caller, and descendants of the
+  caller, a moderately negative oom_score_adj.
+
+  DelegateCgroup is the privileged setup of docs/BACKGROUND.md section 7 for
+  a session without a systemd user manager: it finds or creates the cgroup of
+  the caller's login session, enables cpu, io and memory in every ancestor's
+  cgroup.subtree_control, sets memory.low to max on the ancestors and on the
+  delegated cgroup, gives the delegated cgroup's directory, cgroup.procs,
+  cgroup.subtree_control, cgroup.freeze and cgroup.kill to the caller's user
+  and moves the caller into it. The result holds path (s, below the cgroup
+  mount), created (b), moved (b), controllers (as) and warnings (as). Added
+  in contract 1.5.
+
+  Active tells whether zram is set up and swapping; ActiveChanged is emitted
+  when that changes (and not as PropertiesChanged). A planned resize does not
+  make Active false.
+-->
+<node>
+  <interface name="org.hyperde.Memory1">
+    <method name="Config">
+      <arg name="config" type="a{sv}" direction="out"/>
+    </method>
+    <method name="SetConfig">
+      <arg name="config" type="a{sv}" direction="in"/>
+      <arg name="result" type="a{sv}" direction="out"/>
+    </method>
+    <method name="Stats">
+      <arg name="stats" type="a{sv}" direction="out"/>
+    </method>
+    <method name="ProtectProcesses">
+      <arg name="pids" type="au" direction="in"/>
+    </method>
+    <method name="DelegateCgroup">
+      <arg name="result" type="a{sv}" direction="out"/>
+    </method>
+    <signal name="ActiveChanged">
+      <arg name="active" type="b"/>
+    </signal>
+    <property name="Active" type="b" access="read">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="false"/>
+    </property>
+  </interface>
+</node>

@@ -1,0 +1,9 @@
+#version 450
+// HyperWM: evaluates the colour-management helpers with an ICC 3D LUT on the target;
+// see cm_check_body.glsl.
+#define USE_TONEMAP     0
+#define USE_ALT_TONEMAP 0
+#define USE_SDR_MOD     0
+#define USE_ICC         1
+#define USE_MIRROR      0
+#include "cm_check_body.glsl"

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.hyperde.Memory1
+Exec=/usr/bin/hyperde-zram daemon
+User=root

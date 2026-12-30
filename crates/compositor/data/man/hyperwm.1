@@ -1,0 +1,403 @@
+.\" SPDX-License-Identifier: BSD-3-Clause
+.\" Copyright notices: see NOTICE and LICENSES/.
+.TH HYPERWM 1 "2026-12-28" "HyperWM 0.0.1" "User Commands"
+.SH NAME
+hyperwm \- the HyperWM Wayland compositor and window manager
+.SH SYNOPSIS
+.B hyperwm
+.RI [ option " ...]"
+.br
+.B hyperwm kiosk run
+.I output
+.B \-\-
+.I program
+.RI [ argument " ...]"
+.br
+.B hyperwm kiosk stop
+.I output
+.br
+.B hyperwm kiosk list
+.RB [ \-\-json ]
+.SH DESCRIPTION
+.B hyperwm
+is a dynamic tiling and floating Wayland compositor.
+It reads its configuration from Lua files, draws with Vulkan, and is
+controlled at run time through a request socket that
+.BR hyperctl (1)
+talks to.
+.PP
+The program is normally started through
+.BR start-hyperwm (1),
+which restarts it in safe mode after a crash, or through
+.BR hyperde (1),
+which starts it as part of a session.
+Started by hand it prints a warning, because no watchdog looks after it.
+.PP
+.B hyperwm
+refuses to run as the superuser unless
+.B \-\-i\-am\-really\-stupid
+is given, and refuses to start when
+.B XDG_RUNTIME_DIR
+is not set.
+.SS Configuration
+The settings are Lua files in
+.I $XDG_CONFIG_HOME/HyperDE/
+(else
+.IR ~/.config/HyperDE/ ):
+.I hyperwm.lua
+and the modules in
+.IR hyperwm.lua.d/ .
+The priority, highest first, is the main file, then the modules, where the
+earlier name wins
+.RI ( 00-x.lua
+beats
+.IR 99-z.lua ;
+this is the opposite of
+.BR sysctl.d ),
+then the packaged defaults, then the built-in values.
+The packaged defaults are
+.IR /usr/share/HyperDE/defaults/hyperwm.lua ,
+and in a HyperDE session also the overlay
+.IR /usr/share/HyperDE/defaults/hyperde/hyperwm.lua .
+Options are set with
+.B hyperwm.config{ general = { gaps_in = 4 } }
+and the lists (binds, rules, monitors and so on) with functions such as
+.BR hyperwm.bind{} ;
+the file is Lua code, so it can also hold binds that run a function, event
+handlers and timers.
+A change of one of the files reloads the configuration while the compositor
+runs, unless the option
+.B misc:disable_autoreload
+is set.
+A file with an error is skipped at startup and keeps its last good settings on
+a reload; every other file still applies.
+.PP
+When no
+.I hyperwm.lua
+and no
+.I hyperwm.lua.d
+exist, the compositor writes a main file that holds only comments (not in safe
+mode, and not with
+.BR HYPERDE_CONFIG_DIR
+or \-\-config).
+Settings in dconf are not read.
+.PP
+Configuration errors are listed by
+.BR "hyperctl configerrors" ,
+and
+.BR "hyperctl configsources"
+shows where each value comes from.
+The files, the layers and the Lua API are described in
+.I docs/CONFIG.md
+and
+.I docs/SCRIPTING.md
+of the source tree.
+.SS Instances
+Every running compositor has an instance signature and a directory
+.IR $XDG_RUNTIME_DIR/hyperwm/<signature>/ ,
+which holds:
+.TP
+.I .socket.sock
+the request socket (used by
+.BR hyperctl (1));
+.TP
+.I .socket2.sock
+the event socket;
+.TP
+.I hyperwm.lock
+the lock file; the first line is the process id, the second the name of the
+Wayland socket;
+.TP
+.I hyperwm.log
+the log of the instance.
+.PP
+If
+.B XDG_RUNTIME_DIR
+is unset the compositor falls back to
+.IR /run/user/<uid>/hyperwm .
+.SS Kiosk outputs
+A kiosk output is reserved for one program and cut off from the desktop.
+An output becomes a kiosk output through the
+.B kiosk
+field of a monitor rule.
+The
+.B kiosk
+subcommands of the binary are clients of the running instance and find it
+through
+.B HYPERWM_INSTANCE_SIGNATURE
+and
+.BR XDG_RUNTIME_DIR :
+.TP
+.BI "kiosk run " output " \-\- " program " [" argument " ...]"
+asks the compositor for the kiosk output's Wayland socket and replaces itself
+with
+.IR program ,
+which therefore keeps the caller's environment and working directory and runs
+with
+.B WAYLAND_DISPLAY
+set to that socket.
+The exit status is the program's own, 127 when it is not found and 126 when it
+cannot be executed.
+.TP
+.BI "kiosk stop " output
+asks the window on the output to close.
+.TP
+.B kiosk list
+lists the kiosk outputs and what runs on them; with
+.B \-\-json
+(or
+.BR \-j )
+as JSON.
+.PP
+With a wrong command line the kiosk subcommands print their usage and exit with
+status 2.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Print the usage text and exit.
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.TP
+.B \-\-version\-json
+Print the version as JSON and exit.
+.TP
+.B \-\-systeminfo
+Print system information and exit.
+.TP
+.BR \-c ", " \-\-config " \fIFILE\fP"
+Use
+.I FILE
+as the main configuration file instead of
+.IR ~/.config/HyperDE/hyperwm.lua ;
+its modules are in
+.IR FILE.d/ .
+The file may be missing (the packaged defaults still apply); if it exists it
+must be a regular file.
+.TP
+.BI \-\-socket " NAME"
+Set the name of the Wayland socket (for socket handover).
+Must be used together with
+.BR \-\-wayland\-fd .
+.TP
+.BI \-\-wayland\-fd " FD"
+Use the already open Wayland socket
+.I FD
+(for socket handover).
+Must be used together with
+.BR \-\-socket .
+.TP
+.BI \-\-watchdog\-fd " FD"
+Report to the watchdog
+.BR start\-hyperwm (1)
+on
+.IR FD .
+Set by
+.BR start\-hyperwm ;
+not meant for direct use.
+.TP
+.B \-\-safe\-mode
+Start in safe mode: only the built-in values and the packaged defaults are
+loaded, and the user's files are not read.
+.B HYPERDE_SAFE_MODE=1
+has the same effect.
+.TP
+.B \-\-headless
+Use only the headless backend, as
+.B HYPERWM_HEADLESS_ONLY=1
+does (see
+.BR ENVIRONMENT ),
+without passing anything on to the programs the compositor starts.
+.TP
+.B \-\-verify\-config
+Do not run the compositor; only report whether the configuration has errors.
+The exit status is 0 for a valid configuration and 1 otherwise.
+No main file is written.
+.TP
+.BI \-\-locked\-cmd " COMMAND"
+Start with the session locked and run
+.I COMMAND
+as the screen locker.
+.TP
+.B \-\-locked
+Start with the session locked (used by the watchdog after a crash while the
+session was locked).
+.TP
+.B \-\-i\-am\-really\-stupid
+Omit the check against running with superuser privileges.
+.SH ENVIRONMENT
+.SS Read at start
+.TP
+.B XDG_RUNTIME_DIR
+The directory of the instance directory.
+Required.
+.TP
+.B HYPERWM_CONFIG
+The main configuration file to use instead of
+.IR ~/.config/HyperDE/hyperwm.lua .
+The option
+.B \-\-config
+takes precedence.
+.TP
+.B HYPERDE_CONFIG_DIR
+The configuration directory instead of
+.IR ~/.config/HyperDE ;
+it must be an absolute path.
+When it is set, no main file is written.
+.TP
+.B HYPERDE_STATE_DIR
+The state directory instead of
+.IR ~/.local/state/HyperDE .
+.TP
+.B HYPERDE_DEFAULTS_DIR
+The directory of the packaged defaults instead of
+.IR /usr/share/HyperDE/defaults .
+.TP
+.B HYPERDE_SAFE_MODE
+When set to
+.BR 1 ,
+safe mode, as with
+.BR \-\-safe\-mode .
+.TP
+.B HYPERDE_MODE
+.B hyperde
+adds the overlay of the packaged defaults of a HyperDE session; any other value,
+or none, is the standalone mode.
+.TP
+.B HYPER_SHELL_CONFIG
+The main file of the shell's settings, which the overview reads for its theme
+when no shell is embedded.
+.TP
+.B HYPERWM_HEADLESS_ONLY
+When set and not empty or 0, the compositor uses only the headless backend:
+it opens no seat session, no DRM device and no nested Wayland connection, and
+has no outputs until one is created with
+.BR "hyperctl output create headless" " [" \fIname\fP ].
+Headless outputs are drawn into Vulkan images of the device the renderer
+uses, which can be a software device such as lavapipe, so no GPU is needed.
+The compositor removes the variable from its environment at startup, so the
+programs it starts (a nested compositor, for one) do not inherit it.
+The option
+.B \-\-headless
+has the same effect.
+.TP
+.B HYPERWM_NO_CRASHREPORTER
+When set and not empty or 0, no crash reporter is installed for SIGSEGV, SIGABRT
+and panics.
+.TP
+.B HYPERWM_NO_SD_VARS
+When set and not empty or 0, the compositor does not hand its environment
+(WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP, HYPERWM_INSTANCE_SIGNATURE and others) to
+the D-Bus activation environment.
+.TP
+.B HYPERWM_NO_SD_NOTIFY
+When set and not empty or 0, no readiness or stopping notification is sent to
+the service manager.
+.TP
+.B HYPERWM_TRACE
+When set and not empty or 0, enables trace logging.
+.TP
+.B HYPERWM_OVERVIEW_DEV
+When set and not empty or 0, registers a development request of the overview.
+.PP
+The variables below are read by the backend.
+Unlike the ones above, they count as enabled only when set to exactly
+.BR 1 .
+.TP
+.B HYPERWM_BACKEND_TRACE
+Enables trace logging of the backend.
+.TP
+.B HYPERWM_DRM_DEVICES
+A colon-separated list of DRM device paths, in order of preference, instead of
+the automatic choice of the primary device.
+.TP
+.B HYPERWM_DRM_NO_ATOMIC
+Use the legacy DRM interface instead of atomic commits.
+.TP
+.B HYPERWM_DRM_NO_MODIFIERS
+Disable format modifiers for DRM buffers.
+.TP
+.B HYPERWM_NO_KMS_REQUIREMENT
+Accept DRM devices that do not support kernel mode setting.
+.TP
+.B HYPERWM_MGPU_NO_EXPLICIT
+Disable explicit synchronization for multi-GPU commits.
+.TP
+.B HYPERWM_LIBINPUT_NO_PLUGINS
+Do not load libinput plugins.
+.TP
+.B HYPERWM_RENDER_NO_MODIFIERS
+Disable format modifiers in the renderer.
+.TP
+.B HYPERWM_ALLOCATOR
+.B vulkan
+(in any case) selects the Vulkan allocator for the DRM node's buffers, tried
+first; anything else, or nothing, tries the driver's libgbm first.
+.TP
+.B HYPERWM_FORCE_LINEAR_BLIT
+Linear blits for multi-GPU buffers are on by default; the value
+.B 0
+turns them off.
+.SS Set by the compositor
+.TP
+.B HYPERWM_INSTANCE_SIGNATURE
+The signature of the instance; programs the compositor starts, and
+.BR hyperctl (1),
+use it to find the instance.
+.TP
+.B HYPERWM_CMD
+The command line the compositor was started with.
+.TP
+.B WAYLAND_DISPLAY
+The name of the Wayland socket.
+.TP
+.B XDG_CURRENT_DESKTOP
+Set to
+.B HyperWM
+when it is not set already.
+.TP
+.BR XDG_SESSION_TYPE ", " XDG_BACKEND ", " MOZ_ENABLE_WAYLAND ", " _JAVA_AWT_WM_NONREPARENTING
+Set for the programs it starts.
+.TP
+.B HYPERWM_INITIAL_WORKSPACE_TOKEN
+Set in the environment of programs started by the
+.B exec
+dispatcher so that the first window of a program opens on the workspace it was
+started from.
+.TP
+.B HYPERWM_EXEC_RULE_TOKEN
+Set for programs started with window rules so that the rules apply to their
+windows.
+.SH FILES
+.TP
+.I ~/.config/HyperDE/hyperwm.lua
+The main configuration file.
+.TP
+.I ~/.config/HyperDE/hyperwm.lua.d/
+The modules; the earlier name wins.
+.TP
+.I /usr/share/HyperDE/defaults/hyperwm.lua
+The packaged defaults.
+.TP
+.I $XDG_RUNTIME_DIR/hyperwm/<signature>/
+The instance directory (sockets, lock file, log).
+.SH EXIT STATUS
+.TP
+.B 0
+The compositor ended normally, or
+.B \-\-help
+or
+.B \-\-version
+was asked for.
+.TP
+.B 1
+An error: a wrong command line, a missing
+.BR XDG_RUNTIME_DIR ,
+superuser privileges without the override, a failed start, or
+.B \-\-verify\-config
+found errors in the configuration.
+.SH SEE ALSO
+.BR hyperctl (1),
+.BR start\-hyperwm (1),
+.BR hyperde (1),
+.BR xdg\-desktop\-portal\-hyperwm (1)

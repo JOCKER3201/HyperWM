@@ -1,0 +1,13 @@
+# The zram service for dinit (installed in /etc/dinit.d/): sets zram up from
+# /etc/hyperde/zram.conf and serves org.hyperde.Memory1 on the system bus.
+# `depends-on` names the system bus service of the distribution. Use this file
+# or the bus activation file (org.hyperde.Memory1.service), not both: a second
+# instance cannot get the bus name and exits.
+# The helper writes one line per event on standard error; dinit keeps them in
+# a buffer (`dinitctl catlog hyperde-zram`). A bus-activated instance's lines go
+# wherever the bus daemon's own output goes, often nowhere.
+type = process
+command = /usr/bin/hyperde-zram daemon
+restart = true
+depends-on = dbus
+log-type = buffer

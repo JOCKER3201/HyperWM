@@ -1,0 +1,34 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.hyperde.Shell.MemoryDialog: served by the shell at
+  /org/hyperde/Shell/MemoryDialog under the bus name org.hyperde.Shell, called
+  by HyperDE before it closes an app that is not built with HyperTK for
+  memory. Open(candidates, serial) shows the dialog naming the first
+  candidate (the app HyperDE would close, with its memory use) and the
+  buttons Close, Not now and Choose another (which lists every candidate);
+  candidates have the entries of org.hyperde.Apps.GetRunningApps. A second
+  Open replaces the content and serial; Close() takes the dialog down. The
+  shell answers Chosen(serial, app_id) when the user agrees to close an app,
+  NotNow(serial), and Closed(serial) when the dialog goes away (a Closed
+  without an answer counts as Not now).
+-->
+<node>
+  <interface name="org.hyperde.Shell.MemoryDialog">
+    <method name="Open">
+      <arg name="candidates" type="a(sa{sv})" direction="in"/>
+      <arg name="serial" type="u" direction="in"/>
+    </method>
+    <method name="Close"/>
+    <signal name="Chosen">
+      <arg name="serial" type="u"/>
+      <arg name="app_id" type="s"/>
+    </signal>
+    <signal name="NotNow">
+      <arg name="serial" type="u"/>
+    </signal>
+    <signal name="Closed">
+      <arg name="serial" type="u"/>
+    </signal>
+  </interface>
+</node>

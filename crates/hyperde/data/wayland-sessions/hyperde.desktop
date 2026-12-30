@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=HyperDE
+Comment=The HyperDE desktop: hyper-shell on HyperWM, started and looked after by HyperDE
+Exec=hyperde
+Type=Application
+DesktopNames=HyperDE

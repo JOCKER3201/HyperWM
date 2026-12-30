@@ -1,0 +1,28 @@
+[package]
+name = "hyperwm-acceptance-suites-focus"
+description = "Focus, layer surface, drag, snap, placement and swallow suites of the HyperWM acceptance harness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-acceptance-group-focus"
+path = "src/main.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-window-tree"
+path = "src/bin/window_tree.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-clients = { path = "../acceptance-clients" }
+hyperwm-acceptance-wl = { path = "../acceptance-wl" }

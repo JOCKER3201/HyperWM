@@ -1,0 +1,22 @@
+[package]
+name = "hyperwm-ctl"
+description = "hyperctl: the IPC client of HyperWM (every flag, instance discovery, batch, follow, the rolling log, exit codes)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+# src/main.rs is the binary `hyperctl` (docs/PICTURE.md: the binary names);
+# src/lib.rs holds the client so HyperDE and the tests call it in process.
+autobins = false
+
+[[bin]]
+name = "hyperctl"
+path = "src/main.rs"
+
+[dependencies]
+hyperwm-utils = { path = "../utils" }
+# The interactive `repl` mode reads its lines with the line editor that
+# replaces GNU readline.
+hyperwm-lineedit = { path = "../lineedit" }
+libc = "0.2"
+rustix = { version = "1.1", default-features = false, features = ["std", "net", "process"] }

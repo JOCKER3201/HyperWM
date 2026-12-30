@@ -1,0 +1,29 @@
+[package]
+name = "hyperde-zram"
+description = "hyperde-zram, the root service of HyperDE's zram swap and its privileged helper org.hyperde.Memory1 (no Lua: it reads /etc/hyperde/zram.conf), and the session's side of zram"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+# src/main.rs is the binary `hyperde-zram`, run as root (docs/BACKGROUND.md
+# section 3.9); src/lib.rs holds the service so HyperDE's session and the
+# tests call it in process.
+autobins = false
+
+[[bin]]
+name = "hyperde-zram"
+path = "src/main.rs"
+
+# This crate never links mlua or hypertk-luaconf: the root helper reads
+# /etc/hyperde/zram.conf and nothing else (docs/CONFIG.md, SPEC decision D4).
+# `cargo xtask no-lua-check` fails when `cargo tree -p hyperde-zram` shows mlua.
+[dependencies]
+# org.hyperde.Memory1 (crates/hyperde-dbus), served on the system bus and
+# called by the session's side.
+hyperde-dbus = { path = "../hyperde-dbus" }
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "process"] }
+
+[dev-dependencies]
+# The packaging data's tests (tests/data.rs): the polkit policy parsed as XML.
+quick-xml = "0.41"

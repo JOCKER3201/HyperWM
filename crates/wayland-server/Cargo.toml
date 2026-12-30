@@ -1,0 +1,12 @@
+[package]
+name = "hyperwm-wayland-server"
+description = "Rust implementation of the libwayland server API for HyperWM: wire protocol, display, clients, resources, event loop and shm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hyperwm-utils = { path = "../utils" }
+libc = "0.2"
+rustix = { version = "1.1", default-features = false, features = ["std", "net", "fs", "time", "thread", "termios", "event"] }

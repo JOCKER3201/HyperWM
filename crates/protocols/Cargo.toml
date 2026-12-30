@@ -1,0 +1,22 @@
+[package]
+name = "hyperwm-protocols"
+description = "Generated Wayland protocol bindings for HyperWM (server side), built by hyperwm-scanner from the vendored protocol XML"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+# No native library: the key passes OUT_DIR (the generated client code) to
+# hyperwm-test-client's build script as DEP_HYPERWM_PROTOCOLS_OUT_DIR.
+links = "hyperwm-protocols"
+
+[dependencies]
+hyperwm-utils = { path = "../utils" }
+hyperwm-wayland-server = { path = "../wayland-server" }
+
+[build-dependencies]
+hyperwm-scanner = { path = "../scanner" }
+
+[dev-dependencies]
+# tests/support/client_runtime.rs: a minimal client runtime for the generated
+# client code until hyperwm-wayland-client exists.
+rustix = { version = "1.1", default-features = false, features = ["std", "net", "fs"] }

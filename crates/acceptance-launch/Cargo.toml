@@ -1,0 +1,32 @@
+[package]
+name = "hyperwm-acceptance-launch"
+description = "Starts HyperWM's compositor on the headless backend only, for the acceptance harness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "hyperwm-acceptance-compositor-plain"
+path = "src/bin/hyperwm-acceptance-compositor-plain.rs"
+test = false
+doc = false
+
+# The stand-in Xwayland binary of the groups that test X11 clients
+# (HYPERWM_ACCEPTANCE_XWAYLAND=1): runs the real Xwayland in private user,
+# mount and network namespaces with a private /tmp and no /dev/dri.
+[[bin]]
+name = "hyperwm-acceptance-xwayland"
+path = "src/bin/hyperwm-acceptance-xwayland.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-compositor = { path = "../compositor" }
+hyperwm-backend = { path = "../backend" }
+hyperwm-embed = { path = "../embed" }
+hyperwm-vulkan = { path = "../vulkan" }
+hyperwm-utils = { path = "../utils" }
+hyperwm-drm = { path = "../drm" }
+libc = "0.2"

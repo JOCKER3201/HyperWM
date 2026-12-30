@@ -1,0 +1,29 @@
+-- SPDX-License-Identifier: BSD-3-Clause
+-- Copyright notices: see NOTICE and LICENSES/.
+--
+-- HyperDE's packaged defaults, installed as <datadir>/HyperDE/defaults/hyperde.lua
+-- (docs/CONFIG.md). Every file of the user ranks above this one: your
+-- ~/.config/HyperDE/hyperde.lua and its modules in hyperde.lua.d/ override any
+-- value set here.
+--
+-- HyperDE's built-in values are the defaults, so this file sets nothing. They
+-- are, for reference:
+--
+-- hyperde.config{
+--   compositor = { "start-hyperwm", "--path", "hyper-shell" },
+--   standalone_compositor = { "start-hyperwm", "--path", "hyperwm" },
+--   session_bus = { "dbus-daemon", "--session" },
+--   activation_env_command = { "dinitctl", "setenv" },
+--   stop_timeout = 5, env_timeout = 10, end_grace = 5, dialog_timeout = 60,
+--   -- autostart, portals and accessibility: unset, the mode decides
+--   -- (on in a HyperDE session, off in standalone HyperWM).
+--   dev = { enabled = false },
+--   background = { never_stop = { }, freeze = false, freeze_delay = 10 },
+--   portal = { toplevel_dynamic_bind = false,
+--              screencopy = { max_fps = 120, allow_token_by_default = false,
+--                             custom_picker_binary = "", force_shm = false,
+--                             cursor_mode = 0 } },
+-- }
+--
+-- No service is supervised by default: hyperde.service{ name = "x",
+-- command = { "x", "--flag" } } adds one.

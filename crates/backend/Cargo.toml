@@ -1,0 +1,63 @@
+[package]
+name = "hyperwm-backend"
+description = "Backend orchestration, session, DRM/KMS, headless, null and nested Wayland backends, allocators and swapchains"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hyperwm-utils = { path = "../utils" }
+hyperwm-drm = { path = "../drm" }
+hyperwm-seat = { path = "../seat" }
+hypertk-uevent = { path = "../../../hypertk/crates/uevent" }
+hyperwm-displayinfo = { path = "../displayinfo" }
+hypertk-libinput = { path = "../../../hypertk/crates/libinput" }
+hyperwm-vulkan = { path = "../vulkan" }
+# The nested Wayland backend (src/backend/wayland.rs) is a client of the host compositor.
+hypertk-wayland-client = { path = "../../../hypertk/crates/wayland-client" }
+hypertk-protocols = { path = "../../../hypertk/crates/protocols" }
+# libgbm.so.1 is opened at run time as the fallback allocator (src/allocator/gbm_loader.rs).
+libloading = "=0.8.9"
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "mm", "time", "event", "pipe", "net"] }
+
+[dev-dependencies]
+hyperwm-drm-mock = { path = "../drm-mock" }
+hypertk-evdev = { path = "../../../hypertk/crates/evdev" }
+# nested-backend: the in-process host compositor of tests/wayland.rs and tests/simple_window.rs.
+hyperwm-wayland-server = { path = "../wayland-server" }
+
+# Tests that reach Vulkan select lavapipe before any instance exists, from `main` (docs/FOUNDATION.md, "Vulkan tests").
+# backend-allocator
+[[test]]
+name = "allocator_vulkan"
+harness = false
+
+# drm-renderer
+[[test]]
+name = "drm_renderer"
+harness = false
+
+# drm-devices
+[[test]]
+name = "drm_devices_mgpu"
+harness = false
+
+# drm-commits
+[[test]]
+name = "drm_async_commits_mgpu"
+harness = false
+
+# headless-null
+[[test]]
+name = "headless"
+harness = false
+
+[[test]]
+name = "null"
+harness = false
+
+# nested-backend: the test program sets the host's socket in the environment before any thread exists.
+[[test]]
+name = "simple_window"
+harness = false

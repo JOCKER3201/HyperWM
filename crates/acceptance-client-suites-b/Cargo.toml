@@ -1,0 +1,54 @@
+[package]
+name = "hyperwm-acceptance-client-suites-b"
+description = "HyperWM acceptance: scenario clients and suites of the protocol group B (pointer warp, shortcut inhibitor, surface scale and transform, popup rendering, foreign toplevel)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-acceptance-group-protocols-b"
+path = "src/main.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-pointer-warp"
+path = "src/bin/hyperwm-test-pointer-warp.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-shortcut-inhibitor"
+path = "src/bin/hyperwm-test-shortcut-inhibitor.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-scale-transform"
+path = "src/bin/hyperwm-test-scale-transform.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-popup"
+path = "src/bin/hyperwm-test-popup.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "hyperwm-test-foreign-toplevel"
+path = "src/bin/hyperwm-test-foreign-toplevel.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-wl = { path = "../acceptance-wl" }
+hyperwm-ctl = { path = "../ctl" }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs"] }

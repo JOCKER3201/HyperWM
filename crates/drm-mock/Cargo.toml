@@ -1,0 +1,17 @@
+[package]
+name = "hyperwm-drm-mock"
+description = "An in-process simulated DRM/KMS device for HyperWM tests, with sysfs fixtures and a fake seat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+hyperwm-drm = { path = "../drm" }
+hyperwm-seat = { path = "../seat" }
+hypertk-uevent = { path = "../../../hypertk/crates/uevent" }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "net", "event", "mm", "time"] }
+
+[dev-dependencies]
+hyperwm-displayinfo = { path = "../displayinfo" }

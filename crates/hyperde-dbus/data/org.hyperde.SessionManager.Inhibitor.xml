@@ -1,0 +1,18 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.hyperde.SessionManager.Inhibitor: one object per inhibitor, served by
+  HyperDE at /org/hyperde/SessionManager/Inhibitor<cookie>. The properties
+  never change. Flags as in org.hyperde.SessionManager; Source is one of
+  session-manager, screensaver, power-management, gnome-session; Pid is 0
+  when unknown.
+-->
+<node>
+  <interface name="org.hyperde.SessionManager.Inhibitor">
+    <property name="AppId" type="s" access="read"/>
+    <property name="Reason" type="s" access="read"/>
+    <property name="Flags" type="u" access="read"/>
+    <property name="Source" type="s" access="read"/>
+    <property name="Pid" type="u" access="read"/>
+  </interface>
+</node>

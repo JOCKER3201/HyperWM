@@ -1,0 +1,11 @@
+[package]
+name = "hyperwm-eis"
+description = "Port of the libeis side of libei 1.6.0 to Rust: the emulated input server protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "net", "fs", "event", "time"] }

@@ -1,0 +1,28 @@
+-- xdg-desktop-portal-hyperwm reads the portal section of HyperDE's settings
+-- file hyperde.lua: $XDG_CONFIG_HOME/HyperDE/hyperde.lua (else
+-- $HOME/.config/HyperDE/hyperde.lua), its modules in hyperde.lua.d/ and the
+-- packaged defaults (docs/CONFIG.md). Changes apply while the portal runs.
+-- Every value below is its default; copy the lines you change into your
+-- hyperde.lua.
+
+hyperde.config{
+  portal = {
+    -- false: watch the toplevels from the start; true: only while a
+    -- screencast session exists.
+    toplevel_dynamic_bind = false,
+    screencopy = {
+      -- The highest frame rate of a stream (0 or less: no limit).
+      max_fps = 120,
+      -- Pre-sets the picker's "remember this choice" checkbox.
+      allow_token_by_default = false,
+      -- Another picker program instead of hyperwm-share-picker (it gets
+      -- QT_QPA_PLATFORM=wayland); empty: the default picker.
+      custom_picker_binary = "",
+      -- true: never offer dmabufs.
+      force_shm = false,
+      -- The cursor of new sessions: 1 hidden, 2 embedded (0 and others: the
+      -- portal's own choice, hidden).
+      cursor_mode = 0,
+    },
+  },
+}

@@ -1,0 +1,13 @@
+[package]
+name = "hyperwm-design-proto-b"
+description = "Design prototype B for HyperWM: std Rc/Weak idioms, snapshot signals and generated-style resource dispatch"
+version = "0.0.1"
+edition = "2024"
+license = "BSD-3-Clause"
+rust-version = "1.99"
+publish = false
+
+# Standalone crate: excluded from the HyperWM workspace on purpose.
+[workspace]
+
+[dependencies]

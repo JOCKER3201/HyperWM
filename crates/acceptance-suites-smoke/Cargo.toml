@@ -1,0 +1,20 @@
+[package]
+name = "hyperwm-acceptance-suites-smoke"
+description = "Smoke suites of the HyperWM acceptance harness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-acceptance-group-smoke"
+path = "src/main.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }

@@ -1,0 +1,27 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.freedesktop.PowerManagement.Inhibit as HyperDE answers it, at
+  /org/freedesktop/PowerManagement/Inhibit under the bus name
+  org.freedesktop.PowerManagement. Inhibit adds a suspend inhibitor to
+  HyperDE's list (flag 4). Written from the interface's published method
+  signatures.
+-->
+<node>
+  <interface name="org.freedesktop.PowerManagement.Inhibit">
+    <method name="Inhibit">
+      <arg name="application" type="s" direction="in"/>
+      <arg name="reason" type="s" direction="in"/>
+      <arg name="cookie" type="u" direction="out"/>
+    </method>
+    <method name="UnInhibit">
+      <arg name="cookie" type="u" direction="in"/>
+    </method>
+    <method name="HasInhibit">
+      <arg name="has_inhibit" type="b" direction="out"/>
+    </method>
+    <signal name="HasInhibitChanged">
+      <arg name="has_inhibit" type="b"/>
+    </signal>
+  </interface>
+</node>

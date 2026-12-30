@@ -1,0 +1,18 @@
+[package]
+name = "hyperwm-pipewire-stream"
+description = "A PipeWire video source stream for HyperWM's screen-sharing portal, on HyperTK's PipeWire protocol layer: the client node, ports, format negotiation with DRM modifiers, dmabuf and memfd buffers and their metadata"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# PipeWire's native protocol, SPA PODs, the core and its proxies (HyperTK,
+# Apache-2.0; read-only path dependency). It has no stream with buffers: that
+# part is this crate's.
+hypertk-pipewire = { path = "../../../hypertk/crates/pipewire" }
+# The event loop the core runs on.
+hypertk-core = { path = "../../../hypertk/crates/core" }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "mm", "net", "event", "param", "time"] }
+# Diagnostics, as hypertk-pipewire logs (MIT OR Apache-2.0).
+log = "0.4"

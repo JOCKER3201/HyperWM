@@ -1,0 +1,42 @@
+[package]
+name = "hyperwm-acceptance-suites-xwayland"
+description = "Xwayland suites of the HyperWM acceptance harness: X11 clients through the real Xwayland against the compositor's X window manager"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyperwm-acceptance-group-xwayland"
+path = "src/main.rs"
+test = false
+doc = false
+
+# An X11 window on x11rb that reports what it sees (focus, keys, configure
+# events, WM_DELETE_WINDOW, selections) and takes commands on stdin.
+[[bin]]
+name = "hyperwm-test-x11-window"
+path = "src/bin/hyperwm-test-x11-window.rs"
+test = false
+doc = false
+
+# A Wayland window that sets and reads the clipboard and the primary
+# selection.
+[[bin]]
+name = "hyperwm-test-clipboard"
+path = "src/bin/hyperwm-test-clipboard.rs"
+test = false
+doc = false
+
+[dependencies]
+hyperwm-acceptance = { path = "../acceptance" }
+hyperwm-acceptance-wl = { path = "../acceptance-wl" }
+# The X11 test client: core protocol only, over a socket it opens itself.
+x11rb = "0.14"
+serde_json = "1"
+libc = "0.2"

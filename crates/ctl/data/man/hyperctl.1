@@ -1,0 +1,455 @@
+.\" SPDX-License-Identifier: BSD-3-Clause
+.\" Copyright notices: see NOTICE and LICENSES/.
+.TH HYPERCTL 1 "2026-12-28" "HyperWM 0.0.1" "User Commands"
+.SH NAME
+hyperctl \- control a running HyperWM instance
+.SH SYNOPSIS
+.B hyperctl
+.RI [ flags ]
+.I command
+.RI [ arguments " ...]"
+.br
+.B hyperctl
+.RI [ flags ]
+.B \-\-batch
+.IR "command" " [" ";" " " command " ...]"
+.br
+.B hyperctl
+.RI [ command ]
+.B \-\-help
+.SH DESCRIPTION
+.B hyperctl
+sends one request to the request socket of a running
+.BR hyperwm (1)
+instance and prints the reply.
+It queries state (windows, workspaces, monitors, options), issues dispatchers
+(the actions that key binds run), changes options and sends notifications.
+.PP
+The instance is found through, in order of precedence, the option
+.BR \-\-instance ,
+and the environment variable
+.BR HYPERWM_INSTANCE_SIGNATURE ,
+which the compositor sets for the programs it starts.
+The socket is
+.IR $XDG_RUNTIME_DIR/hyperwm/<signature>/.socket.sock .
+.PP
+Without arguments, and for an unknown flag,
+.B hyperctl
+prints its usage text and exits with status 1.
+.SH COMMANDS
+.TP
+.B activewindow
+The active window and its properties.
+.TP
+.B activeworkspace
+The active workspace and its properties.
+.TP
+.B animations
+The configured animations and Bezier curves.
+.TP
+.B binds
+All registered binds.
+.TP
+.B clients
+All windows with their properties.
+.TP
+.B configerrors
+All current configuration errors, each as
+.IR file:line:\ message .
+.TP
+.B configfiles
+The files of the configuration (the packaged defaults, the modules of
+.IR hyperwm.lua.d ,
+the main file) with their status
+.RB ( ok ,
+.BR reused_last_good ,
+.B skipped
+or
+.BR refused ),
+the configuration directory, whether safe mode and automatic reloading are on,
+and the errors of the last load.
+With
+.B \-j
+a JSON object.
+.TP
+.B configsources
+Where the options and the list entries of the configuration come from: the
+value as written, the file and line, the layer, the writes it overrides, and
+the values set at run time.
+With
+.B \-j
+a JSON object.
+.TP
+.B cursorpos
+The cursor position in global layout coordinates.
+.TP
+.BI decorations " window_regex"
+The decorations of the windows matching the regular expression.
+.TP
+.B devices
+The connected keyboards and mice.
+.TP
+.BR dismissnotify " [\fIamount\fP]"
+Dismiss all notifications, or up to
+.IR amount .
+.TP
+.BI dispatch " dispatcher " [ arguments ]
+Run a dispatcher, as a key bind would.
+.TP
+.BI eval " code"
+Run Lua code in the compositor's scripting state (the state that runs
+.I hyperwm.lua
+and its modules)
+and print the values it returns, or
+.B error:
+and the message.
+Settings it makes stay until an explicit reload.
+.TP
+.BI getoption " option"
+The value of a configuration option, such as
+.BR general:gaps_in .
+.TP
+.B globalshortcuts
+All global shortcuts.
+.TP
+.B instances
+All running HyperWM instances with their information.
+This command needs no instance signature.
+.TP
+.BI keyword " name value"
+Change the configuration at run time.
+The value goes into a runtime layer above the configuration files: it takes
+effect at once, the reads
+.RB ( getoption ,
+.BR binds ,
+.BR workspacerules ,
+.BR monitors )
+show it, and it is never written to a file.
+.I name
+is an option of the configuration with a value in the classic form
+(\fBgeneral:gaps_in 5\fP, \fBgeneral:gaps_out 5 10\fP,
+\fBdecoration:rounding 8\fP, \fBgeneral:col.active_border rgba(33ccffee)\fP,
+\fBdevice:\fP\fIname\fP\fB:\fP\fIoption value\fP),
+converted exactly as the same text written in a configuration file, or one
+of the list keywords:
+.RS
+.TP
+.BI bind " MODS, key, dispatcher[, argument]"
+A bind; the variants
+.BR bindl " (locked), " bindr " (release), " binde " (repeating),"
+.BR bindn " (non-consuming), " bindm " (mouse), " bindc " (click),"
+.BR bindg " (drag), " bindo " (long press), " bindt " (transparent),"
+.BR bindi " (ignore modifiers), " bindp " (not inhibited),"
+.BR bindu " (every submap) and " bindd
+(a description before the dispatcher) combine their letters.
+.I MODS
+are modifier names separated by spaces (empty for none).
+.TP
+.BI unbind " MODS, key"
+Remove the binds of that key, those of the configuration files included.
+.TP
+.BI monitor " name, mode, position, scale[, key, value ...]"
+A monitor rule (also
+.IB name ", disable"
+and
+.IB name ", addreserved, " "top, bottom, left, right" ).
+.TP
+.BI workspace " selector, rule:value, ..."
+A workspace rule, with the rules
+.BR monitor ", " default ", " persistent ", " gapsin ", " gapsout ","
+.BR floatgaps ", " bordersize ", " border ", " rounding ", " shadow ","
+.BR decorate ", " on-created-empty ", " defaultName ", " layout ","
+.BR animation " and " layoutopt:\fIkey\fP:\fIvalue\fP.
+.TP
+.BI windowrule " effect [value], match:property value, ..."
+A window rule;
+.BI name " name"
+names it.
+.TP
+.BI layerrule " effect [value], match:namespace value, ..."
+A layer rule.
+.TP
+.BI animation " name, on/off, speed, curve[, style]"
+.TQ
+.BI bezier " name, x0, y0, x1, y1"
+.TQ
+.BI gesture " fingers, direction[, mod: MODS][, scale: S], action[, arguments]"
+An animation, a Bezier curve, a touchpad gesture.
+.RE
+.IP
+A change of a configuration file that changes a key replaces the runtime value
+of that key (the newer write wins); the runtime values of other keys survive the
+automatic reload that the change starts, except the entries that use a Lua
+function, which are dropped at every reload and listed by
+.BR configerrors .
+.B hyperctl reload
+and a restart drop every runtime value.
+The reply is
+.B ok
+or an error, which
+.B configerrors
+lists too until the next reload.
+.TP
+.BI "keyword reset" " name " [ selector ]
+Drop runtime values without a reload: the value of an option
+(\fBkeyword reset decoration:rounding\fP), the runtime entries of a list
+keyword that match the selector (\fBkeyword reset monitor DP-1\fP,
+\fBkeyword reset workspace 1\fP, \fBkeyword reset bind SUPER, Return\fP,
+\fBkeyword reset unbind SUPER, Q\fP, \fBkeyword reset windowrule\fP
+.IR name ,
+\fBkeyword reset gesture 3, horizontal\fP), every runtime entry of that list
+without a selector, or
+.B all
+runtime values.
+The configuration below takes effect again at once; dropping nothing is no
+error.
+.TP
+.B home>>\fIMONITOR\fP,\fISTATE\fP
+Not a command but an event on the event socket
+.IR .socket2.sock :
+an output's home state changed.
+.I MONITOR
+is the output's name and
+.I STATE
+is one of
+.B entering
+(the windows start going under the desktop),
+.B entered
+(they are hidden),
+.B leaving
+(they start coming back) or
+.B left
+(they are back).
+It is posted at the same moments as the embedded shell's home event; a request
+that changes nothing posts nothing.
+.TP
+.B kill
+Enter kill mode, where clicking a window kills its program; the Escape key
+leaves the mode.
+.TP
+.B layers
+All layer surfaces.
+.TP
+.B layouts
+All available layouts.
+.TP
+.BR monitors " [all]"
+The active outputs with their properties;
+.B all
+includes the inactive ones.
+The property
+.B home
+tells whether the output is home, from the start of entering to the start of
+leaving: JSON field \fB"home": true|false\fP, plain-text line
+\fBhome: yes|no\fP.
+A home button outside the shell runs
+.B hyperctl dispatch home toggle
+(also
+.B show
+and
+.BR hide ,
+each with an optional output name).
+.TP
+.BI notify " icon time_ms color message ..."
+Show a notification with the compositor's notification system.
+.I icon
+is 0 (warning), 1 (info), 2 (hint), 3 (error), 4 (confused), 5 (ok) or 6 or \-1
+(no icon);
+.I time_ms
+is the display time in milliseconds;
+.I color
+has the format of colours in the configuration, and 0 selects the default colour
+of the icon.
+.TP
+.B output create \fIbackend\fP
+.TQ
+.B output remove \fIname\fP
+Create a virtual output on a backend
+.RB ( wayland ,
+.BR x11 ,
+.B headless
+or
+.BR auto ),
+or remove the virtual output
+.I name
+as listed by
+.BR "hyperctl monitors" .
+.TP
+.BI plugin " request"
+HyperWM has no plugin interface; the compositor answers with an error.
+.TP
+.BR reload " [config\-only]"
+Reload the configuration files and drop every value set at run time;
+.B config\-only
+leaves the monitors alone.
+.TP
+.BR repl " [\fIcode\fP]"
+Interactive Lua mode, or one Lua string, in the same state as
+.BR eval .
+A line that is not complete yet (its error ends in
+.BR <eof> )
+is continued with the next line.
+At end of input the interactive mode exits with status 7 when the last reply
+was an error.
+.TP
+.B rollinglog
+The tail of the log; with
+.B \-f
+or
+.B \-\-follow
+it keeps printing new lines until interrupted.
+.TP
+.BI setcursor " theme size"
+Set the cursor theme and size.
+.TP
+.BI seterror " color message ..."
+Show an error line in the compositor, until the configuration is reloaded.
+.TP
+.BI setprop " regex property value " [ lock ]
+Set a property of the windows matching
+.IR regex .
+Without
+.B lock
+the value can be overridden by dynamic window rules.
+.TP
+.BI getprop " regex property"
+Get a property of the windows matching
+.IR regex .
+.TP
+.B status
+Internal status information.
+.TP
+.BI switchxkblayout " device cmd"
+Switch the keyboard layout of
+.IR device ;
+.I cmd
+is
+.BR next ,
+.B prev
+or the layout's index, which follows its order in the configuration.
+.TP
+.B systeminfo
+System information.
+.TP
+.B version
+The version, build flags, commit and branch.
+.TP
+.B workspacerules
+All workspace rules.
+.TP
+.B workspaces
+All workspaces with their properties.
+.SH OPTIONS
+.TP
+.B \-j
+Output in JSON.
+.TP
+.B \-r
+Refresh the state after the command (for example to update variables).
+.TP
+.B \-a
+Pass the all flag to the request.
+.TP
+.BR \-c ", " \-\-config
+Pass the include-config flag to the request.
+.TP
+.BR \-f ", " \-\-follow
+Keep reading; only
+.B rollinglog
+accepts it.
+.TP
+.B \-\-batch
+Run several commands, separated by
+.BR ; ,
+in one invocation.
+.TP
+.BR \-i ", " \-\-instance " \fIinstance\fP"
+Use a specific instance, given as its signature (which contains an underscore)
+or as its index in the output of
+.BR "hyperctl instances" .
+.TP
+.BR \-q ", " \-\-quiet
+Print no output.
+.TP
+.B \-\-help
+Print the usage; after the name of
+.BR notify ,
+.BR output ,
+.BR plugin ,
+.BR setprop ,
+.B getprop
+or
+.B switchxkblayout
+the help of that command.
+.TP
+.B \-\-
+End of flags; what follows is part of the request, also when it starts with a
+dash.
+.PP
+Arguments that are numbers (such as
+.BR \-2 )
+are not taken for flags.
+.SH ENVIRONMENT
+.TP
+.B HYPERWM_INSTANCE_SIGNATURE
+The instance to talk to, unless
+.B \-\-instance
+is given.
+Without either, the command fails with status 1.
+.TP
+.B XDG_RUNTIME_DIR
+The directory that holds the instance directories; without it
+.I /run/user/<uid>
+is used.
+.SH FILES
+.TP
+.I $XDG_RUNTIME_DIR/hyperwm/<signature>/.socket.sock
+The request socket.
+.TP
+.I $XDG_RUNTIME_DIR/hyperwm/<signature>/.socket2.sock
+The event socket, which posts one line
+.IB event >> data
+per event (for example
+.BR home>> ).
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+No arguments or an unknown flag were given,
+.B HYPERWM_INSTANCE_SIGNATURE
+is not set and no instance was named, the named instance does not exist, or the
+socket could not be created.
+.TP
+.B 2
+The receive timeout of the socket could not be set.
+.TP
+.B 3
+The instance signature is empty.
+.TP
+.B 4
+The connection to the request socket failed.
+.TP
+.B 5
+The request could not be written (or, for
+.BR rollinglog " " \-f ,
+the log could not be read).
+.TP
+.B 6
+The reply could not be read, for example because the compositor did not answer
+within 5 seconds.
+.TP
+.B 7
+The reply started with
+.BR error: .
+.TP
+.B 8
+The interactive mode received an incomplete line.
+.TP
+.B 255
+Too few arguments for the request.
+.SH SEE ALSO
+.BR hyperwm (1),
+.BR start\-hyperwm (1),
+.BR hyperde (1)

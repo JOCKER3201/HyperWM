@@ -1,0 +1,32 @@
+[package]
+name = "hyperwm-vulkan"
+description = "Vulkan core for HyperWM: loader, device selection by DRM node, memory, dmabuf interop, explicit sync, textures and colour-management shader helpers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# The Vulkan loader (libvulkan.so.1) is opened at run time through ash's `loaded` feature; nothing is linked.
+ash = { version = "=0.38.0", default-features = false, features = ["loaded", "debug", "std"] }
+hyperwm-drm = { path = "../drm" }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "event", "time"] }
+
+[dev-dependencies]
+hyperwm-drm-mock = { path = "../drm-mock" }
+
+# Vulkan tests select lavapipe before any instance exists, from `main` (see docs/FOUNDATION.md, "Vulkan tests").
+# vulkan-core
+[[test]]
+name = "core"
+harness = false
+
+# vulkan-interop
+[[test]]
+name = "interop"
+harness = false
+
+# render-vulkan (fleet Picture and tools): the renderer's layer
+[[test]]
+name = "render_layer"
+harness = false
