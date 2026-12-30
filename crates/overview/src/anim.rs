@@ -8,7 +8,7 @@
 // owner with the time (`Tween::tick`) instead of a frame clock. The `FrameAnimation` of `Spring` is `SpringValue::tick`,
 // with the same first step of one 60 Hz frame and the same 64 ms cap. `motion::step` and `motion::settled` are
 // hypertk-anim's `spring::step` and `spring::settled`, the same functions (hypertk-anim's documentation: "results
-// equal hyper-shell-rust's motion::step bit for bit"). Signals (`settled`, `finished`) are return values.
+// equal hyper-shell's motion::step bit for bit"). Signals (`settled`, `finished`) are return values.
 //
 // Owner (fleet Overview): written in full by the architect; unit overview-motion keeps it (its tests: spring.rs's
 // three, and own tests of `Tween` and `Curve`); docs/OVERVIEW.md section 12.

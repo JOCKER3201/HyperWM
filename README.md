@@ -71,7 +71,7 @@ the list-valued settings is `crates/config/src/schema/lists.rs`
 (docs/SKELETON.md section 4.8), and `docs/CONFIG.md` describes the settings
 files and has the generated key reference.
 
-Packages: cports templates for `hyperwm` and `hyperde-rust` (HyperDE, its zram
+Packages: cports templates for `hyperwm` and `hyperde` (HyperDE, its zram
 service and the session entries) live in the cports tree, described in
 `docs/PACKAGING.md`; the source tarball is packed with `cargo xtask dist` when a
 release is made. The shell (hyper-shell) runs only embedded in HyperWM and ships

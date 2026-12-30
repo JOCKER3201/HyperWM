@@ -28,9 +28,9 @@ use crate::config::Mode;
 /// An environment, sorted by name.
 pub type Env = BTreeMap<String, String>;
 
-/// Where a build installs every component in a prefix of its own;
-/// `$HYPERDE_ROOT` overrides it.
-pub const DEFAULT_ROOT: &str = "/usr/lib/hyperde";
+/// The packaged component root: a directory of links, one per component
+/// prefix (docs/PACKAGING.md, section 4); `$HYPERDE_ROOT` overrides it.
+pub const DEFAULT_ROOT: &str = "/usr/lib/hyperde/root";
 
 /// HyperDE's own prefix and the session's main programs go first in PATH and
 /// XDG_DATA_DIRS, the other prefixes after them by name.

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=HyperDE on HyperWM
 Comment=The HyperDE desktop: the embedded shell on HyperWM, started and looked after by HyperDE
-Exec=env HYPERDE_ROOT=/usr/lib/hyperde-rust/root /usr/lib/hyperde-rust/bin/hyperde
+Exec=env HYPERDE_ROOT=/usr/lib/hyperde/root /usr/lib/hyperde/bin/hyperde
 Type=Application
 DesktopNames=HyperDE

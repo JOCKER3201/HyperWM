@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=HyperWM
 Comment=HyperWM on its own, without the shell, started and looked after by HyperDE
-Exec=env HYPERDE_ROOT=/usr/lib/hyperde-rust/root /usr/lib/hyperde-rust/bin/hyperde --standalone
+Exec=env HYPERDE_ROOT=/usr/lib/hyperde/root /usr/lib/hyperde/bin/hyperde --standalone
 Type=Application
 DesktopNames=HyperWM

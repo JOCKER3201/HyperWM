@@ -1507,7 +1507,7 @@ on one machine take together.
   docs/ACCEPTANCE.md the harness and the findings): B15 acceptance harness, then B16 the compositor tester suites
   (47 source suites triaged, 18 groups, 382 tests), the full session on the headless backend with an embedded test
   shell (the group `session`; the real hyper-shell runs in it by changing one path), X11 programs through the real
-  Xwayland (the group `xwayland`), and packaging (cports templates for hyperwm and hyperde-rust with both session
+  Xwayland (the group `xwayland`), and packaging (cports templates for hyperwm and hyperde with both session
   entries, HyperDE and standalone HyperWM, `hyperde-portals.conf` and `hyperwm-portals.conf`, schemas, the libinput
   quirks, man pages; docs/PACKAGING.md; the tarball is packed with `cargo xtask dist` when the trees are final). Part 2
   also brought the owner's decisions of 2026-12-28: the shell runs only embedded (contract 1.6), home over IPC,

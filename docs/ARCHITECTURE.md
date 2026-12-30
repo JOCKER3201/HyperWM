@@ -345,7 +345,7 @@ Input and gestures as built (fleet Desktop; docs/DESKTOP.md sections 4.4, 4.6, 4
   former client variant used (toplevels, capture, outputs, gamma, idle, lock).
 - It owns the idle policy (dimming, locking, display power, suspend) and the lock screen, as gnome-shell does together
   with gnome-settings-daemon's power plugin.
-- Its code stays in hyper-shell-rust. The port's UI, logic, services and settings stay as they are; only the layer that
+- Its code stays in hyper-shell. The port's UI, logic, services and settings stay as they are; only the layer that
   makes windows and receives input moves to the embedded backend. The exception is the overview: once embedded, the
   shell drops its recents and the window side of its gesture navigation, which HyperWM draws (section 2,
   docs/OVERVIEW.md).
